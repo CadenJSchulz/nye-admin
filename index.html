@@ -468,8 +468,8 @@ const G={
     const contact=(phone||venmo)?`<section class="card">${secH("phone",`Contact ${e.host_name||"Caden"}`,"")}<div class="row">${phone?`<a class="btn sm" href="sms:${esc(phone)}">Text ${esc(e.host_name||"Caden")}</a><span class="muted small">${esc(e.host_phone)}</span>`:""}${venmo?`<a class="btn ghost sm" href="https://venmo.com/u/${encodeURIComponent(venmo)}" target="_blank" rel="noopener">Venmo @${esc(venmo)}</a>`:""}</div></section>`:"";
     return `${head}<div class="dash">
       <div class="col">${yours}${over}${who}</div>
-      <div class="col">${pregame}${trans}${bring}</div>
-      <div class="col">${crawl}${plan}${rules}${extra}${contact}</div>
+      <div class="col">${pregame}${trans}${bring}${rules}</div>
+      <div class="col">${crawl}${plan}${extra}${contact}</div>
     </div>`;
   },
   guestList(g){
