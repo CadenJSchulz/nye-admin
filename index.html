@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Year's Eve</title>
+<meta name="description" content="RSVP for the New Year's Eve pregame, Wrigleyville bar crawl, and overnight stay.">
+<meta property="og:title" content="New Year's Eve">
+<meta property="og:description" content="Pregame, Wrigleyville bar crawl, and an overnight stay. Tap to RSVP.">
+<meta name="theme-color" content="#0b0a0e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a0e'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia' font-size='30' fill='%23c9a96e'%3E27%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0a0e;--s1:#121117;--s2:#18171e;--line:#26242d;--line2:#34313c;
+  --ink:#f4efe6;--ink2:#d9d4cb;--muted:#9a96a0;--dim:#6f6c76;
+  --gold:#c9a96e;--gold2:#e8cf9b;--goldbg:rgba(201,169,110,.10);
+  --green:#86c9a3;--greenbg:rgba(134,201,163,.10);--red:#e58b8b;--redbg:rgba(229,139,139,.10);--amber:#e3b877;--amberbg:rgba(227,184,119,.10);
+  --r:14px;--serif:"Cormorant Garamond",Georgia,serif;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;font-variant-numeric:lining-nums}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 500px at 50% -180px,rgba(201,169,110,.14),transparent 70%)}
+a{color:var(--gold2);text-underline-offset:3px}
+h1,h2,h3{margin:0;font-weight:600}
+.wrap{position:relative;max-width:760px;margin:0 auto;padding:0 18px 90px}
+.wide{max-width:1180px}
+.muted{color:var(--muted)}.dim{color:var(--dim)}.small{font-size:13px}.pre{white-space:pre-line}
+.hide{display:none!important}
+.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.top{position:sticky;top:0;z-index:20;background:rgba(11,10,14,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top.wide .in{max-width:1180px}
+.mark{font-family:var(--serif);font-size:20px;letter-spacing:.02em;color:var(--ink);text-decoration:none;white-space:nowrap}
+.mark b{color:var(--gold);font-weight:600}
+.who{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+@media(max-width:480px){.who span{display:none}}
+.hero{text-align:center;padding:54px 0 30px}
+.hero h1{font-family:var(--serif);font-size:clamp(44px,9vw,72px);line-height:1;letter-spacing:-.01em;margin:14px 0 12px;color:var(--ink);text-wrap:balance}
+.hero p{color:var(--ink2);max-width:520px;margin:0 auto;font-size:16px}
+.count{display:flex;justify-content:center;gap:8px;margin-top:28px}
+.count div{width:78px;padding:12px 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--s1)}
+.count b{display:block;font-family:var(--serif);font-size:32px;line-height:1;font-weight:500;font-variant-numeric:lining-nums tabular-nums}
+.count span{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.rule{height:1px;background:linear-gradient(90deg,transparent,var(--line2),transparent);margin:6px 0 0}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:24px;margin:16px 0}
+@media(max-width:480px){.card{padding:20px 16px}}
+.card.feature{border-color:rgba(201,169,110,.35);background:linear-gradient(180deg,rgba(201,169,110,.06),transparent 60%),var(--s1)}
+.sec-h{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.sec-h .ic{width:36px;height:36px;flex:none;border-radius:10px;border:1px solid var(--line2);display:grid;place-items:center;color:var(--gold)}
+.sec-h .ic svg{width:18px;height:18px}
+.sec-h h2{font-family:var(--serif);font-size:26px;line-height:1.1;font-weight:600}
+.sec-h .sub{font-size:13px;color:var(--muted);margin-top:2px}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:10px 16px;margin:0}
+.kv dt{color:var(--muted);font-size:13px;padding-top:1px}
+.kv dd{margin:0;color:var(--ink);white-space:pre-line}
+@media(max-width:520px){.kv{grid-template-columns:1fr;gap:2px}.kv dd{margin-bottom:10px}}
+.list{list-style:none;margin:0;padding:0}
+.list li{position:relative;padding:9px 0 9px 22px;border-bottom:1px solid var(--line);color:var(--ink2)}
+.list li:last-child{border-bottom:0}
+.list li::before{content:"";position:absolute;left:2px;top:18px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.list.rules li::before{border-radius:1px;transform:rotate(45deg)}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:88px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.steps li:last-child{border-bottom:0}
+.steps .t{font-family:var(--serif);font-size:19px;color:var(--gold2);white-space:nowrap}
+.empty{border:1px dashed var(--line2);border-radius:12px;padding:16px;color:var(--muted);font-size:14px}
+.code{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid rgba(201,169,110,.4);background:var(--goldbg);border-radius:12px;padding:12px 14px}
+.code span{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:18px;letter-spacing:.12em;color:var(--gold2)}
+.note{border-left:2px solid var(--gold);padding:4px 0 4px 14px;color:var(--ink2);margin:14px 0 0}
+.banner{margin:0 0 6px;padding:14px 18px;border-radius:12px;border:1px solid rgba(201,169,110,.35);background:var(--goldbg);color:var(--ink);white-space:pre-line}
+.jump{display:flex;gap:6px;overflow-x:auto;padding:4px 0 2px;margin:8px 0 0;scrollbar-width:none}
+.jump::-webkit-scrollbar{display:none}
+.jump a{flex:none;font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 13px;background:var(--s1)}
+.jump a:hover{border-color:var(--gold);color:var(--ink)}
+.status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 16px}
+.status div{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--s2)}
+.status small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+@media(max-width:520px){.status{grid-template-columns:1fr}}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:3px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2);white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.g{color:var(--green);background:var(--greenbg);border-color:rgba(134,201,163,.3)}
+.pill.r{color:var(--red);background:var(--redbg);border-color:rgba(229,139,139,.3)}
+.pill.a{color:var(--amber);background:var(--amberbg);border-color:rgba(227,184,119,.3)}
+.pill.n{color:var(--muted)}
+.l{display:block;font-size:13px;font-weight:500;color:var(--ink2);margin:18px 0 7px}
+.l .opt{color:var(--dim);font-weight:400}
+input[type=text],input[type=email],input[type=tel],input[type=url],input[type=date],input[type=password],input:not([type]),textarea,select{
+  width:100%;background:var(--bg);border:1px solid var(--line2);color:var(--ink);border-radius:10px;padding:12px 13px;font:inherit;font-size:16px;min-height:46px}
+textarea{min-height:92px;resize:vertical;line-height:1.5}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,169,110,.18)}
+::placeholder{color:#5d5a64}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid var(--line2);border-radius:10px;font-weight:500;color:var(--ink2);cursor:pointer;text-align:center;padding:4px 6px;background:var(--bg)}
+.seg input:checked+span{border-color:var(--gold);background:var(--goldbg);color:var(--gold2)}
+.seg input:focus-visible+span{box-shadow:0 0 0 3px rgba(201,169,110,.3)}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.check{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:14px;border:1px solid var(--line2);border-radius:10px;cursor:pointer;background:var(--bg)}
+.check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--gold);flex:none}
+.sub-block{margin-top:14px;padding:4px 0 18px 16px;border-left:2px solid var(--line2)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}
+@media(max-width:560px){.grid2,.grid3{grid-template-columns:1fr}}
+.err{color:var(--red);font-size:14px;margin-top:12px}
+.otp{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:28px!important;letter-spacing:.5em;text-align:center;padding-left:.5em!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;background:var(--gold);color:#141217;border:1px solid var(--gold);border-radius:10px;padding:0 20px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--gold2);border-color:var(--gold2)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
+.btn.ghost:hover{border-color:var(--gold);background:transparent}
+.btn.danger{background:transparent;color:var(--red);border-color:rgba(229,139,139,.4)}
+.btn.danger:hover{background:var(--redbg)}
+.btn.sm{min-height:36px;padding:0 13px;font-size:13px;border-radius:9px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.link{background:none;border:0;color:var(--gold2);font:inherit;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.guests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+@media(max-width:560px){.guests{grid-template-columns:1fr}}
+.gr{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line2);border-radius:6px;padding:1px 6px}
+.tag.on{color:var(--gold2);border-color:rgba(201,169,110,.4)}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin:20px 0 18px;scrollbar-width:none}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:inherit;font-weight:500;padding:12px 14px;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.stat b{display:block;font-family:var(--serif);font-size:40px;line-height:1;font-weight:500;font-variant-numeric:lining-nums}
+.stat span{font-size:13px;color:var(--muted)}
+.meter{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}
+.meter i{display:block;height:100%;background:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;cursor:pointer;user-select:none}
+tbody tr[data-id]{cursor:pointer}
+tbody tr[data-id]:hover td{background:var(--s2)}
+.scroll{overflow-x:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--bg);border:1px solid var(--line2);color:var(--ink2);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--goldbg);color:var(--gold2);border-color:var(--gold)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.toggle:last-child{border-bottom:0}
+.switch{position:relative;width:46px;height:26px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1}
+.switch i{position:absolute;inset:0;border-radius:99px;background:var(--line2);transition:.15s}
+.switch i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:.15s}
+.switch input:checked+i{background:var(--gold)}
+.switch input:checked+i::after{left:23px;background:#141217}
+.lrow{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:8px;margin-bottom:8px;align-items:start}
+.srow{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg)}
+@media(max-width:560px){.lrow{grid-template-columns:1fr auto}.lrow>:first-child{grid-column:1/-1}}
+.savebar{position:sticky;bottom:0;z-index:5;padding:16px 0;background:linear-gradient(transparent,var(--bg) 35%)}
+.savebar .in{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;background:var(--s1);border:1px solid var(--line2);border-radius:12px;padding:10px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:6px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.cols .card{margin:0}
+.h3{font-family:var(--serif);font-size:22px}
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(5,4,8,.66);display:flex;justify-content:flex-end}
+.drawer{width:min(560px,100%);height:100%;overflow-y:auto;background:var(--s1);border-left:1px solid var(--line2);padding:22px 24px 40px}
+.modal-wrap{align-items:center;justify-content:center;padding:18px}
+.modal{width:min(520px,100%);max-height:92vh;overflow-y:auto;background:var(--s1);border:1px solid var(--line2);border-radius:16px;padding:24px}
+.modal h3,.drawer h3{font-family:var(--serif);font-size:26px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);z-index:60;background:var(--ink);color:#141217;font-weight:500;padding:11px 18px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;color:var(--dim);font-size:12px;margin-top:40px}
+.dashw{max-width:1240px}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center;min-height:calc(100vh - 140px);padding:40px 0}
+.intro h1{font-family:var(--serif);font-size:clamp(48px,6vw,80px);line-height:1;margin:14px 0 14px;text-wrap:balance}
+.intro p{color:var(--ink2);font-size:17px;max-width:480px;margin:0}
+.count.left{justify-content:flex-start}
+.feats{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.feats div{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--ink2);background:var(--s1)}
+.feats svg{width:16px;height:16px;color:var(--gold)}
+.split .card{margin:0}
+@media(max-width:860px){.split{grid-template-columns:1fr;gap:24px;min-height:0;padding:28px 0}.intro{text-align:center}.intro p{margin:0 auto}.count.left,.feats{justify-content:center}}
+.dhead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding:28px 0 20px}
+.dhead h1{font-family:var(--serif);font-size:clamp(36px,4.5vw,54px);line-height:1;margin:10px 0 8px}
+.dhead p{margin:0;color:var(--ink2)}
+.dhead .count{margin-top:0}
+.dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.dash .col{display:flex;flex-direction:column;gap:16px}
+.dash .card{margin:0;padding:20px}
+.dash .sec-h{margin-bottom:12px}.dash .sec-h h2{font-size:23px}
+.dash .list li{padding:7px 0 7px 20px}.dash .list li::before{top:16px}
+.dash .steps li{padding:9px 0;grid-template-columns:76px 1fr}
+.dash .kv{grid-template-columns:104px 1fr;gap:8px 12px}
+.dash .status{margin:0 0 12px}
+@media(max-width:1100px){.dash{grid-template-columns:repeat(2,minmax(0,1fr))}.dash .col:nth-child(3){grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media(max-width:700px){.dash{grid-template-columns:1fr}.dash .col:nth-child(3){display:flex}.dhead{justify-content:center;text-align:center}}
+.dgrid{columns:2 440px;column-gap:16px}
+.dgrid .card{break-inside:avoid;margin:0 0 16px;display:inline-block;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><p class="muted" style="text-align:center;padding-top:120px">Loading...</p></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="layer"></div>
+
+<script>
+{
+const SB_URL="https://bsadcnnhdkkablioqgtt.supabase.co";
+const SB_KEY="sb_publishable_WMnbEOgxbRa1nFiJbfs3iQ_vogNnIoh";
+const GUEST_URL="https://nye.vibance.co/";
+const ADMIN_HOST=/^nye\.admin\./.test(location.hostname)||/nye-admin/.test(location.pathname);
+const GUEST_HOST=location.hostname==="nye.vibance.co";
+
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>{u=String(u||"").trim();return /^https:\/\//i.test(u)?u:""};
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
+const lines=t=>String(t||"").split("\n").map(s=>s.trim()).filter(Boolean);
+const clone=o=>JSON.parse(JSON.stringify(o));
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2800)}
+async function rpc(fn,args){
+  const res=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(args||{})});
+  const txt=await res.text();let d=null;try{d=txt?JSON.parse(txt):null}catch(e){d=txt}
+  if(!res.ok)throw new Error((d&&d.message)||"Something went wrong. Try again.");
+  return d;
+}
+async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg||"Copied")}catch(e){modal(`<h3>Copy</h3><textarea style="margin-top:14px;min-height:200px" readonly>${esc(text)}</textarea><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-close>Done</button></div>`)}}
+function deviceLabel(){const u=navigator.userAgent;const os=/iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Mac OS X/.test(u)?"Mac":/Windows/.test(u)?"Windows":/CrOS/.test(u)?"Chromebook":"Device";const br=/Edg/.test(u)?"Edge":/CriOS|Chrome\//.test(u)?"Chrome":/FxiOS|Firefox/.test(u)?"Firefox":/Safari/.test(u)?"Safari":"Browser";return `${os} · ${br}`}
+function fmtDate(d){if(!d)return"";const x=new Date(d+"T12:00:00");return isNaN(x)?d:x.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})}
+function ago(t){if(!t)return"Never";const s=(Date.now()-new Date(t))/1000;if(s<90)return"Just now";if(s<3600)return Math.round(s/60)+" min ago";if(s<86400)return Math.round(s/3600)+" hr ago";return new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"})}
+function modal(html,{wide=false}={}){const Ly=$("#layer");Ly.innerHTML=`<div class="scrim modal-wrap" data-scrim><div class="modal" role="dialog" aria-modal="true" ${wide?'style="width:min(680px,100%)"':""}>${html}</div></div>`;const m=$(".modal",Ly);const f=$("input,textarea,select",m)||$("button",m);f&&f.focus();return m}
+function drawer(html){const Ly=$("#layer");Ly.innerHTML=`<div class="scrim" data-scrim><aside class="drawer" role="dialog" aria-modal="true">${html}</aside></div>`;return $(".drawer",Ly)}
+function closeLayer(){$("#layer").innerHTML=""}
+document.addEventListener("click",e=>{if(e.target.matches("[data-scrim]")||e.target.closest("[data-close]"))closeLayer()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#layer").innerHTML)closeLayer()});
+function jumpTo(id){const el=document.getElementById(id);el&&el.scrollIntoView()}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-jump]");if(a){e.preventDefault();jumpTo(a.dataset.jump)}});
+
+const P='viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+const IC={
+ cal:`<svg ${P}><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`,
+ pin:`<svg ${P}><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`,
+ train:`<svg ${P}><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 10h14M9 21l1.5-4M15 21l-1.5-4"/></svg>`,
+ ticket:`<svg ${P}><path d="M3 7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a2 2 0 0 0 0 4v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2.5"/></svg>`,
+ moon:`<svg ${P}><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>`,
+ bag:`<svg ${P}><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`,
+ shield:`<svg ${P}><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>`,
+ info:`<svg ${P}><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>`,
+ users:`<svg ${P}><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>`,
+ phone:`<svg ${P}><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>`,
+ car:`<svg ${P}><path d="M5 16v-5l2-5h10l2 5v5"/><path d="M3 16h18v3H3zM5 11h14"/></svg>`,
+ list:`<svg ${P}><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>`,
+ user:`<svg ${P}><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`,
+ mail:`<svg ${P}><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>`
+};
+const secH=(ic,title,sub)=>`<div class="sec-h"><div class="ic">${IC[ic]}</div><div><h2>${esc(title)}</h2>${sub?`<div class="sub">${esc(sub)}</div>`:""}</div></div>`;
+
+const L={pregame:{yes:"Coming",maybe:"Maybe",no:"Not coming"},ticket:{yes:"Bought",no:"Not yet",not_going:"Not going"},overnight:{yes:"Staying",maybe:"Maybe",no:"Not staying"},spot:{"":"Not assigned",basement:"Basement",third_floor:"Third floor",other:"Other"}};
+const tone={pregame:{yes:"g",maybe:"a",no:"r"},ticket:{yes:"g",no:"a",not_going:"n"},overnight:{yes:"g",maybe:"a",no:"n"}};
+const pill=(k,v)=>`<span class="pill ${tone[k][v]||"n"}">${esc(L[k][v]||v)}</span>`;
+
+function countdownTarget(date){const t=Date.parse((date||"2026-12-31")+"T00:00:00-06:00");return isNaN(t)?null:t+86400000}
+let cdTimer=null;
+function startCountdown(date){clearInterval(cdTimer);const target=countdownTarget(date);const tick=()=>{const el=$("#cd");if(!el||!target)return;let s=Math.max(0,Math.floor((target-Date.now())/1000));if(!s){el.innerHTML=`<div style="width:auto;padding:12px 18px"><b>Happy New Year</b></div>`;return}const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;el.innerHTML=[[d,"Days"],[h,"Hours"],[m,"Min"],[s,"Sec"]].map(([v,l])=>`<div><b>${String(v).padStart(2,"0")}</b><span>${l}</span></div>`).join("")};tick();cdTimer=setInterval(tick,1000)}
+
+/* ---------------- RSVP form ---------------- */
+const seg=(name,opts,val)=>`<div class="seg ${opts.length===2?"two":""}" role="radiogroup">${opts.map(([v,l])=>`<label><input type="radio" name="${name}" value="${v}" ${val===v?"checked":""}><span>${l}</span></label>`).join("")}</div>`;
+function rsvpForm(f,{admin=false}={}){
+  f=f||{};
+  return `<form class="rsvp" novalidate>
+    ${admin?`<label class="l" for="f_email">Email</label><input id="f_email" name="email" type="email" value="${esc(f.email)}">`:""}
+    <div class="grid2">
+      <div><label class="l" for="f_name">Full name</label><input id="f_name" name="name" autocomplete="name" maxlength="60" value="${esc(f.name)}" placeholder="First and last name"></div>
+      <div><label class="l" for="f_phone">Phone <span class="opt">(optional)</span></label><input id="f_phone" name="phone" type="tel" autocomplete="tel" maxlength="25" value="${esc(f.phone)}" placeholder="(630) 555-0142"></div>
+    </div>
+    <div class="l">Coming to the pregame?</div>${seg("pregame",[["yes","Yes"],["maybe","Maybe"],["no","No"]],f.pregame)}
+    <div class="l">Bar crawl ticket?</div>${seg("ticket",[["yes","Bought"],["no","Not yet"],["not_going","Not going"]],f.ticket)}
+    <label class="check" data-when="crawl"><input type="checkbox" name="is_21" ${f.is_21?"checked":""}><span>I am 21 or older and will bring a valid ID to the bar crawl.</span></label>
+    <div class="l">Staying the night?</div>${seg("overnight",[["yes","Yes"],["maybe","Maybe"],["no","No"]],f.overnight)}
+    <div class="sub-block" data-when="overnight">
+      <div class="l">Bringing an air mattress?</div>${seg("air_mattress",[["true","Yes"],["false","No"]],f.air_mattress===undefined?"":String(!!f.air_mattress))}
+      <div class="l">Leaving a car here overnight?</div>${seg("bringing_car",[["true","Yes"],["false","No"]],f.bringing_car===undefined?"":String(!!f.bringing_car))}
+      <div data-when="car">
+        <p class="small muted" style="margin:12px 0 0">Every car staying overnight gets registered with the city so it does not get ticketed or towed.</p>
+        <div class="grid3">
+          <div><label class="l" for="f_make">Make</label><input id="f_make" name="car_make" maxlength="40" value="${esc(f.car_make)}" placeholder="Honda"></div>
+          <div><label class="l" for="f_model">Model</label><input id="f_model" name="car_model" maxlength="40" value="${esc(f.car_model)}" placeholder="Civic"></div>
+          <div><label class="l" for="f_color">Color</label><input id="f_color" name="car_color" maxlength="30" value="${esc(f.car_color)}" placeholder="Gray"></div>
+        </div>
+        <div class="grid2">
+          <div><label class="l" for="f_plate">License plate</label><input id="f_plate" name="car_plate" maxlength="12" value="${esc(f.car_plate)}" placeholder="ABC 1234" style="text-transform:uppercase"></div>
+          <div><label class="l" for="f_state">Plate state</label><input id="f_state" name="car_state" maxlength="20" value="${esc(f.car_state||"Illinois")}"></div>
+        </div>
+      </div>
+    </div>
+    ${admin?`<label class="l" for="f_spot">Sleeping spot</label><select id="f_spot" name="sleep_spot">${Object.entries(L.spot).map(([v,l])=>`<option value="${v}" ${f.sleep_spot===v?"selected":""}>${l}</option>`).join("")}</select>`:""}
+    <div class="err" data-err></div>
+  </form>`;
+}
+function wireForm(form){
+  const sync=()=>{const v=readForm(form,true);
+    $$("[data-when=crawl]",form).forEach(e=>e.classList.toggle("hide",!v.ticket||v.ticket==="not_going"));
+    $$("[data-when=overnight]",form).forEach(e=>e.classList.toggle("hide",!(v.overnight==="yes"||v.overnight==="maybe")));
+    $$("[data-when=car]",form).forEach(e=>e.classList.toggle("hide",!v.bringing_car));};
+  form.addEventListener("change",sync);sync();
+}
+function readForm(form,loose){
+  const r=n=>{const c=$(`[name=${n}]:checked`,form);return c?c.value:""};
+  const t=n=>{const e=$(`[name=${n}]`,form);return e?e.value.trim():""};
+  const d={name:t("name"),phone:t("phone"),pregame:r("pregame"),ticket:r("ticket"),overnight:r("overnight"),
+    is_21:!!$("[name=is_21]",form)?.checked,air_mattress:r("air_mattress")==="true",bringing_car:r("bringing_car")==="true",
+    car_make:t("car_make"),car_model:t("car_model"),car_color:t("car_color"),car_plate:t("car_plate").toUpperCase(),car_state:t("car_state")};
+  if($("[name=email]",form))d.email=t("email").toLowerCase();
+  if($("[name=sleep_spot]",form))d.sleep_spot=t("sleep_spot");
+  if(d.overnight==="no"){d.bringing_car=false;d.air_mattress=false}
+  if(loose)return d;
+  if(!d.name)return{error:"Add your full name."};
+  if(!d.pregame||!d.ticket||!d.overnight)return{error:"Answer the pregame, bar crawl, and overnight questions."};
+  if(d.ticket!=="not_going"&&!d.is_21)return{error:"Confirm you are 21 or older to go on the bar crawl."};
+  if(d.bringing_car&&(!d.car_make||!d.car_model||!d.car_color||!d.car_plate||!d.car_state))return{error:"Add your car make, model, color, plate, and plate state."};
+  return d;
+}
+
+/* =====================================================================
+   GUEST
+   ===================================================================== */
+const G={
+  session:null,ev:null,me:null,step:"email",email:"",firstName:"",editing:false,cooldown:0,
+  async start(){
+    this.session=store("nye_session");this.email=store("nye_email")||"";
+    try{const r=await rpc("nye_event",{p_session:this.session});this.ev=r.event||{};this.me=r.me;
+      if(this.session&&!this.me){store("nye_session",null);this.session=null}
+      this.render();}
+    catch(e){$("#app").innerHTML=`<main class="wrap"><section class="card" style="margin-top:80px"><h2 class="h3">Can't load right now</h2><p class="muted">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Try again</button></section></main>`}
+  },
+  topbar(){const y=new Date(countdownTarget(this.ev.date)||Date.now()).getUTCFullYear();return `<header class="top"><div class="in">${this.me?`<a class="mark" href="./">NYE <b>${y}</b></a><div class="who"><span>${esc(this.me.email)}</span><button class="btn ghost sm" data-act="signout">Log out</button></div>`:`<a class="mark" href="./">NYE <b>${y}</b></a>`}</div></header>`},
+  hero(){const e=this.ev;return `<section class="hero"><div class="eyebrow">${esc(fmtDate(e.date))}</div><h1>${esc(e.title||"New Year's Eve")}</h1><p>${esc(e.subtitle||"")}</p><div class="count" id="cd" aria-label="Countdown to midnight"></div></section>`},
+  render(){
+    document.title=this.ev.title||"New Year's Eve";
+    if(!this.me){
+      const e=this.ev;
+      $("#app").innerHTML=this.topbar()+`<main class="wrap dashw"><div class="split">
+        <section class="intro"><div class="eyebrow">${esc(fmtDate(e.date))}</div><h1>${esc(e.title||"New Year's Eve")}</h1><p>${esc(e.subtitle||"")}</p>
+          <div class="count left" id="cd" aria-label="Countdown to midnight"></div>
+          <div class="feats"><div>${IC.pin}<span>Pregame at the house</span></div><div>${IC.ticket}<span>Wrigleyville bar crawl</span></div><div>${IC.moon}<span>Stay the night</span></div></div></section>
+        <div>${this.authCard()}<p class="small dim" style="margin:12px 4px 0">Hosted by ${esc(e.host_name||"Caden")}. Your email is only used for login codes and party updates.</p></div>
+      </div></main>`;
+      startCountdown(this.ev.date);this.bindAuth();return;
+    }
+    $("#app").innerHTML=this.topbar()+`<main class="wrap dashw">${this.content()}</main>`;
+    startCountdown(this.ev.date);this.bindIn();
+  },
+  authCard(){
+    if(this.step==="code")return `<section class="card feature" style="margin-top:28px">
+      ${secH("mail",this.firstName?`Welcome back, ${this.firstName}`:"Welcome back","Enter the 6-digit code we just emailed you")}
+      <p class="muted" style="margin:0">Sent to <b style="color:var(--ink)">${esc(this.email)}</b> from NYE Planning Agent. It can take a minute, and it may land in spam.</p>
+      <form id="codeForm" novalidate><label class="l" for="code">Login code</label>
+      <input id="code" class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+      <button class="btn block" style="margin-top:16px">Log in</button><div class="err" id="aErr"></div></form>
+      <div class="between" style="margin-top:16px"><button class="link" data-act="resend">Send a new code</button><button class="link" data-act="other">Use a different email</button></div>
+    </section>`;
+    if(this.step==="register")return `<section class="card feature" style="margin-top:28px">
+      ${secH("cal","RSVP","A few quick questions so Caden can plan the night")}
+      <p class="muted" style="margin:0 0 4px">RSVPing as <b style="color:var(--ink)">${esc(this.email)}</b>. <button class="link" data-act="other">Change</button></p>
+      ${rsvpForm({})}<button class="btn block" style="margin-top:18px" data-act="register">Submit RSVP</button>
+    </section>`;
+    return `<section class="card feature" style="margin-top:28px">
+      ${secH("user","RSVP or view the details","Enter your email to continue")}
+      <form id="emailForm" novalidate><label class="l" for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" value="${esc(this.email)}">
+      <button class="btn block" style="margin-top:16px">Continue</button><div class="err" id="aErr"></div></form>
+      <p class="small dim" style="margin:16px 0 0">Already RSVPed? We will email you a login code.</p>
+    </section>`;
+  },
+  bindAuth(){
+    const ef=$("#emailForm");if(ef){ef.onsubmit=e=>{e.preventDefault();this.checkEmail($("#email").value)}}
+    const cf=$("#codeForm");if(cf){$("#code").focus();cf.onsubmit=e=>{e.preventDefault();this.verify()};$("#code").oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,6);if(e.target.value.length===6)this.verify()}}
+    const rf=$("form.rsvp");if(rf){wireForm(rf);$("#f_name").focus()}
+    $$("[data-act]").forEach(b=>b.onclick=()=>this.act(b.dataset.act,b));
+  },
+  async checkEmail(v,silent){
+    const email=String(v||"").trim().toLowerCase(),err=$("#aErr");if(err)err.textContent="";
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){if(err)err.textContent="Enter a valid email address.";return}
+    const b=$("#emailForm button");if(b){b.disabled=true;b.textContent="One moment..."}
+    try{const r=await rpc("nye_check_email",{p_email:email});
+      if(r.error){if(err)err.textContent=r.error;else toast(r.error);if(b){b.disabled=false;b.textContent="Continue"}return}
+      this.email=email;store("nye_email",email);
+      if(r.status==="new"){this.step="register"}else{this.step="code";this.firstName=r.name||this.firstName;this.cooldown=Date.now()+45000;if(silent)toast(r.note||"New code sent")}
+      this.render();
+    }catch(e){if(err)err.textContent=e.message;else toast(e.message);if(b){b.disabled=false;b.textContent="Continue"}}
+  },
+  async verify(){
+    const code=$("#code").value,err=$("#aErr");err.textContent="";
+    if(code.length!==6){err.textContent="Enter all 6 digits.";return}
+    const b=$("#codeForm button");if(b.disabled)return;b.disabled=true;b.textContent="Checking...";
+    try{const r=await rpc("nye_verify_code",{p_email:this.email,p_code:code,p_label:deviceLabel()});
+      if(r.error){err.textContent=r.error;b.disabled=false;b.textContent="Log in";$("#code").select();return}
+      store("nye_session",r.session);this.step="email";await this.start();toast("You're logged in");
+    }catch(e){err.textContent=e.message;b.disabled=false;b.textContent="Log in"}
+  },
+  async act(a,btn){
+    if(a==="other"){this.step="email";this.render();$("#email").focus();return}
+    if(a==="resend"){if(Date.now()<this.cooldown){toast("Wait a few seconds before requesting another code");return}await this.checkEmail(this.email,true);return}
+    if(a==="signout"){try{await rpc("nye_sign_out",{p_session:this.session})}catch(e){}store("nye_session",null);this.session=null;this.me=null;this.step="email";await this.start();return}
+    if(a==="register"){
+      const form=$("form.rsvp"),d=readForm(form),err=$("[data-err]",form);err.textContent="";
+      if(d.error){err.textContent=d.error;return}
+      btn.disabled=true;btn.textContent="Saving...";
+      try{const r=await rpc("nye_register",{p_email:this.email,p_label:deviceLabel(),p_data:d});
+        if(r.error==="existing"){toast("This email already has an RSVP. Sending you a login code.");await this.checkEmail(this.email);return}
+        if(r.error){err.textContent=r.error;btn.disabled=false;btn.textContent="Submit RSVP";return}
+        store("nye_session",r.session);this.step="email";await this.start();window.scrollTo(0,0);toast("RSVP saved. A confirmation is on its way to your inbox.");
+      }catch(e){err.textContent=e.message;btn.disabled=false;btn.textContent="Submit RSVP"}
+      return;
+    }
+    if(a==="edit"){this.editing=true;this.render();jumpTo("yours");return}
+    if(a==="cancel"){this.editing=false;this.render();jumpTo("yours");return}
+    if(a==="save"){
+      const form=$("form.rsvp"),d=readForm(form),err=$("[data-err]",form);err.textContent="";
+      if(d.error){err.textContent=d.error;return}
+      btn.disabled=true;btn.textContent="Saving...";
+      try{await rpc("nye_update_me",{p_session:this.session,p_data:d});this.editing=false;const r=await rpc("nye_event",{p_session:this.session});this.ev=r.event;this.me=r.me;this.render();jumpTo("yours");toast("Changes saved")}
+      catch(e){if(/Signed out/.test(e.message)){store("nye_session",null);return this.start()}err.textContent=e.message;btn.disabled=false;btn.textContent="Save changes"}
+      return;
+    }
+    if(a==="copy")copy(btn.dataset.v);
+  },
+  bindIn(){$$("[data-act]").forEach(b=>b.onclick=()=>this.act(b.dataset.act,b));const f=$("form.rsvp");if(f)wireForm(f)},
+  content(){
+    const e=this.ev,m=this.me;
+    const sched=(e.schedule||[]).filter(x=>x&&(x.time||x.what));
+    const transit=(e.transit||[]).filter(x=>x&&(x.time||x.step));
+    const ticketUrl=safeUrl(e.ticket_link);
+    const custom=(e.sections||[]).filter(s=>s&&(s.title||s.body));
+    const phone=String(e.host_phone||"").replace(/[^\d+]/g,"");const venmo=String(e.venmo||"").replace(/^@/,"");
+    const head=`<section class="dhead"><div><div class="eyebrow">${esc(fmtDate(e.date))}</div><h1>${esc(e.title||"New Year's Eve")}</h1><p>${esc(e.subtitle||"")}</p></div><div class="count" id="cd" aria-label="Countdown to midnight"></div></section>
+      ${e.banner?`<div class="banner">${esc(e.banner)}</div>`:""}`;
+    const yours=`<section class="card feature" id="yours">
+      ${this.editing?`${secH("user","Edit your RSVP",m.email)}${rsvpForm(m)}<div class="row" style="margin-top:18px"><button class="btn" data-act="save">Save changes</button><button class="btn ghost" data-act="cancel">Cancel</button></div>`:`
+      <div class="between">${secH("user",`You're on the list, ${m.name.split(" ")[0]}`,"Your RSVP")}<button class="btn ghost sm" data-act="edit">Edit</button></div>
+      <div class="status"><div><small>Pregame</small>${pill("pregame",m.pregame)}</div><div><small>Crawl ticket</small>${pill("ticket",m.ticket)}</div><div><small>Overnight</small>${pill("overnight",m.overnight)}</div></div>
+      ${m.overnight!=="no"?`<dl class="kv"><dt>Sleeping spot</dt><dd>${esc(L.spot[m.sleep_spot]||"Not assigned")}${m.sleep_spot?"":` <span class="muted small">(Caden assigns)</span>`}</dd><dt>Air mattress</dt><dd>${m.air_mattress?"Bringing one":"Not bringing one"}</dd>${m.bringing_car?`<dt>Car</dt><dd>${esc([m.car_color,m.car_make,m.car_model].filter(Boolean).join(" "))}, ${esc(m.car_plate)} (${esc(m.car_state)})</dd>`:""}</dl>`:""}
+      ${m.ticket==="no"?`<p class="note">You haven't bought your crawl ticket yet. ${ticketUrl?"The link is in the Bar crawl panel.":"The link is coming soon."}</p>`:""}
+      ${m.overnight!=="no"&&!m.bringing_car?`<p class="small muted" style="margin:12px 0 0">Driving and staying over? Edit your RSVP to add your car so it gets registered with the city.</p>`:""}`}
+    </section>`;
+    const pregame=`<section class="card" id="pregame">${secH("pin","Pregame",e.pregame_time?`Starts at ${e.pregame_time}`:"")}
+      ${e.address?`<dl class="kv"><dt>Address</dt><dd>${esc(e.address)}</dd>${e.address_notes?`<dt>Arriving</dt><dd>${esc(e.address_notes)}</dd>`:""}</dl>
+      <div class="row" style="margin-top:14px"><a class="btn sm" href="https://maps.google.com/?q=${encodeURIComponent(e.address)}" target="_blank" rel="noopener">Open in Maps</a><button class="btn ghost sm" data-act="copy" data-v="${esc(e.address)}">Copy address</button></div>`:`<div class="empty">Address coming soon.</div>`}
+    </section>`;
+    const crawl=`<section class="card" id="crawl">${secH("ticket",e.crawl_name||"Bar crawl",e.crawl_area||"")}
+      <dl class="kv">${e.crawl_time?`<dt>Time</dt><dd>${esc(e.crawl_time)}</dd>`:""}${e.crawl_checkin?`<dt>Check-in</dt><dd>${esc(e.crawl_checkin)}</dd>`:""}${e.ticket_price?`<dt>Price</dt><dd>${esc(e.ticket_price)}</dd>`:""}${e.ticket_deadline?`<dt>Buy by</dt><dd>${esc(e.ticket_deadline)}</dd>`:""}<dt>Required</dt><dd>21+ with a valid ID</dd></dl>
+      ${e.promo_code?`<div class="l">Promo code</div><div class="code"><span>${esc(e.promo_code)}</span><button class="btn sm" data-act="copy" data-v="${esc(e.promo_code)}">Copy</button></div>`:""}
+      ${ticketUrl?`<a class="btn block" style="margin-top:16px" href="${esc(ticketUrl)}" target="_blank" rel="noopener">Buy your ticket</a>`:`<div class="empty" style="margin-top:14px">Ticket link coming soon.</div>`}
+    </section>`;
+    const trans=`<section class="card" id="transit">${secH("train","Getting to Wrigleyville","Pregame to the bar crawl")}
+      ${e.transit_intro?`<p class="pre" style="margin:0 0 ${transit.length?"8px":"0"}">${esc(e.transit_intro)}</p>`:""}
+      ${transit.length?`<ol class="steps">${transit.map(s=>`<li><span class="t">${esc(s.time)}</span><span class="pre">${esc(s.step)}</span></li>`).join("")}</ol>`:(e.transit_intro?"":`<div class="empty">Train schedule coming soon.</div>`)}
+      ${e.return_plan?`<div class="l">Getting back</div><p class="pre" style="margin:0">${esc(e.return_plan)}</p>`:""}
+    </section>`;
+    const over=`<section class="card" id="overnight">${secH("moon","Staying the night","")}
+      ${e.overnight_info?`<p class="pre" style="margin:0">${esc(e.overnight_info)}</p>`:""}
+      ${e.parking_info?`<div class="l">Cars and parking</div><p class="pre" style="margin:0">${esc(e.parking_info)}</p>`:""}
+    </section>`;
+    const bring=`<section class="card" id="bring">${secH("bag","What to bring","Bring your own")}
+      ${lines(e.bring_list).length?`<ul class="list">${lines(e.bring_list).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<div class="empty">List coming soon.</div>`}
+      ${e.dress_code?`<div class="l">Dress code</div><p class="pre" style="margin:0">${esc(e.dress_code)}</p>`:""}
+    </section>`;
+    const rules=`<section class="card" id="rules">${secH("shield","House rules","Read before you come")}<ul class="list rules">${lines(e.house_rules).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>`;
+    const plan=sched.length?`<section class="card" id="plan">${secH("cal","Schedule","How the night goes")}<ol class="steps">${sched.map(s=>`<li><span class="t">${esc(s.time)}</span><span>${esc(s.what)}</span></li>`).join("")}</ol></section>`:"";
+    const extra=custom.map((s,i)=>`<section class="card" id="c${i}">${secH("info",s.title||"More info","")}<p class="pre" style="margin:0">${esc(s.body)}</p></section>`).join("")+(e.faq?`<section class="card" id="faq">${secH("list","Good to know","")}<p class="pre" style="margin:0">${esc(e.faq)}</p></section>`:"");
+    const who=Array.isArray(e.guests)?this.guestList(e.guests):"";
+    const contact=(phone||venmo)?`<section class="card">${secH("phone",`Contact ${e.host_name||"Caden"}`,"")}<div class="row">${phone?`<a class="btn sm" href="sms:${esc(phone)}">Text ${esc(e.host_name||"Caden")}</a><span class="muted small">${esc(e.host_phone)}</span>`:""}${venmo?`<a class="btn ghost sm" href="https://venmo.com/u/${encodeURIComponent(venmo)}" target="_blank" rel="noopener">Venmo @${esc(venmo)}</a>`:""}</div></section>`:"";
+    return `${head}<div class="dash">
+      <div class="col">${yours}${over}${who}</div>
+      <div class="col">${pregame}${trans}${bring}</div>
+      <div class="col">${crawl}${plan}${rules}${extra}${contact}</div>
+    </div>`;
+  },
+  guestList(g){
+    const going=g.filter(x=>x.pregame==="yes").length;
+    return `<section class="card" id="guests">${secH("users","Who's coming",`${going} at the pregame · ${g.length} RSVPs`)}
+      ${g.length?g.map(x=>`<div class="gr"><span>${esc(x.name)}</span><span class="tags">${x.pregame==="no"?`<span class="tag">No pregame</span>`:`<span class="tag ${x.pregame==="yes"?"on":""}">${x.pregame==="maybe"?"Maybe":"Pregame"}</span>`}${x.ticket==="yes"?`<span class="tag on">Crawl</span>`:""}${x.overnight==="yes"?`<span class="tag on">Staying</span>`:""}</span></div>`).join(""):`<div class="empty">Nobody yet.</div>`}
+    </section>`;
+  }
+};
+
+/* =====================================================================
+   ADMIN
+   ===================================================================== */
+const FIELDS=[
+  {g:"The basics",items:[["title","Party name"],["date","Date","date"],["subtitle","Tagline","textarea"],["host_name","Host name"],["host_phone","Your phone (for the Text button)","tel"],["venmo","Venmo username"],["banner","Announcement banner (top of the page, leave blank to hide)","textarea"]]},
+  {g:"Pregame",items:[["pregame_time","Start time"],["address","Address","textarea"],["address_notes","Arrival notes (parking, which door, etc.)","textarea"]]},
+  {g:"Getting to Wrigleyville",items:[["transit_intro","Intro","textarea"],["transit","Train steps","transit"],["return_plan","Getting back after the crawl","textarea"]]},
+  {g:"Bar crawl",items:[["crawl_name","Crawl name"],["crawl_area","Area"],["crawl_time","Time"],["crawl_checkin","Check-in spot"],["ticket_link","Ticket link (https://)","url"],["promo_code","Promo code"],["ticket_price","Ticket price"],["ticket_deadline","Buy by"]]},
+  {g:"Overnight",items:[["overnight_info","Sleeping info","textarea"],["parking_info","Cars and parking","textarea"]]},
+  {g:"What to bring and rules",items:[["bring_list","What to bring (one per line)","textarea"],["house_rules","House rules (one per line)","textarea"],["dress_code","Dress code","textarea"],["faq","Good to know","textarea"]]},
+  {g:"Schedule",items:[["schedule","Timeline","schedule"]]},
+  {g:"Extra sections",items:[["sections","Sections","sections"]]},
+  {g:"Page settings",items:[["rsvp_open","RSVPs open","toggle","Turn off to stop new RSVPs. Guests already on the list can still log in."],["show_guest_list","Show guest list","toggle","Guests see first names and last initials."]]}
+];
+const LABELS=Object.fromEntries(FIELDS.flatMap(g=>g.items.map(([k,l])=>[k,l.replace(/ \(.*\)$/,"")])));
+
+const A={
+  session:null,data:null,tab:"overview",filter:"all",q:"",sort:{k:"created_at",d:1},draft:null,dirty:false,
+  async start(){this.session=store("nye_admin");if(!this.session)return this.login();try{await this.load();this.render()}catch(e){store("nye_admin",null);this.login(e.message)}},
+  async load(){this.data=await rpc("nye_admin_data",{p_session:this.session});if(!this.dirty)this.draft=clone(this.data.settings)},
+  fail(e){if(/Not signed in/.test(e.message)){store("nye_admin",null);this.login("Your session ended. Log in again.")}else toast(e.message)},
+  link(){return GUEST_URL},
+  login(msg){
+    document.title="Host dashboard";
+    $("#app").innerHTML=`<header class="top"><div class="in"><a class="mark" href="${GUEST_URL}">NYE <b>Host</b></a></div></header><main class="wrap" style="max-width:440px"><section class="hero" style="padding-bottom:10px"><div class="eyebrow">Host dashboard</div><h1 style="font-size:52px">Log in</h1></section>
+    <form class="card" id="lf" novalidate><label class="l" for="ae">Email</label><input id="ae" type="email" autocomplete="username" placeholder="Host email"><label class="l" for="ap">Password</label><input id="ap" type="password" autocomplete="current-password"><button class="btn block" style="margin-top:18px">Log in</button><div class="err" id="le">${msg&&msg!=="Not signed in"?esc(msg):""}</div></form>
+    <p class="foot"><a href="${GUEST_URL}">Go to the party page</a></p></main>`;
+    $("#ae").focus();
+    $("#lf").onsubmit=async e=>{e.preventDefault();const b=$("#lf button");b.disabled=true;$("#le").textContent="";
+      try{const r=await rpc("nye_admin_login",{p_email:$("#ae").value,p_password:$("#ap").value});if(r.error){$("#le").textContent=r.error;b.disabled=false;return}
+        this.session=r.session;store("nye_admin",r.session);await this.load();this.render()}catch(err){$("#le").textContent=err.message;b.disabled=false}};
+  },
+  render(){
+    document.title="Host dashboard";
+    const tabs=[["overview","Overview"],["guests",`Guests (${this.data.guests.length})`],["cars","Cars"],["details","Event details"],["email","Email guests"],["setup","Email setup"],["account","Account"]];
+    $("#app").innerHTML=`<header class="top wide"><div class="in"><a class="mark" href="#admin">NYE <b>Host</b></a><div class="row"><button class="btn ghost sm" data-a="refresh">Refresh</button><a class="btn ghost sm" href="${GUEST_URL}" target="_blank" rel="noopener">Guest page</a></div></div></header>
+    <main class="wrap wide">
+      ${this.data.mail.configured?"":`<div class="banner" style="margin-top:18px">Email is not connected yet, so returning guests cannot get login codes and nobody gets emails. Finish <button class="link" data-tab="setup">Email setup</button> before you send the link.</div>`}
+      <nav class="tabs">${tabs.map(([k,l])=>`<button data-tab="${k}" class="${this.tab===k?"on":""}">${l}</button>`).join("")}</nav>
+      <div id="tb">${this["t_"+this.tab]()}</div>
+    </main>`;
+    $$("[data-tab]").forEach(b=>b.onclick=()=>{const go=()=>{this.tab=b.dataset.tab;this.render();scrollTo(0,0)};if(this.tab==="details"&&this.dirty&&b.dataset.tab!=="details"){this.confirm("Leave without saving?","Your unsaved changes will be kept until you refresh the page.","Leave",go);return}go()});
+    $("[data-a=refresh]").onclick=async()=>{try{await this.load();this.render();toast("Up to date")}catch(e){this.fail(e)}};
+    this["b_"+this.tab]&&this["b_"+this.tab]();
+  },
+  confirm(title,body,label,fn,{danger=false,typed=""}={}){
+    const m=modal(`<h3>${esc(title)}</h3><p class="muted">${body}</p>${typed?`<label class="l" for="ct">Type <b style="color:var(--ink)">${esc(typed)}</b> to confirm</label><input id="ct" autocomplete="off">`:""}<div class="row" style="justify-content:flex-end;margin-top:20px"><button class="btn ghost" data-close>Cancel</button><button class="btn ${danger?"danger":""}" id="cy" ${typed?"disabled":""}>${esc(label)}</button></div>`);
+    if(typed){$("#ct",m).oninput=e=>{$("#cy",m).disabled=e.target.value.trim()!==typed}}
+    $("#cy",m).onclick=async()=>{$("#cy",m).disabled=true;closeLayer();await fn()};
+  },
+
+  t_overview(){
+    const g=this.data.guests,c=(k,v)=>g.filter(x=>x[k]===v).length;
+    const heads=c("pregame","yes");
+    const crawl=g.filter(x=>x.ticket!=="not_going").length,bought=c("ticket","yes");
+    const stay=g.filter(x=>x.overnight==="yes"),need=g.filter(x=>x.ticket==="no"),cars=g.filter(x=>x.bringing_car);
+    const recent=[...g].sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at)).slice(0,8);
+    const names=a=>a.length?a.map(x=>esc(x.name)).join(", "):`<span class="dim">None</span>`;
+    return `<div class="stats">
+      <div class="stat"><b>${g.length}</b><span>RSVPs</span></div>
+      <div class="stat"><b>${heads}</b><span>Coming to the pregame, ${c("pregame","maybe")} maybe</span></div>
+      <div class="stat"><b>${bought}<span style="font-size:22px;color:var(--dim)"> / ${crawl}</span></b><span>Crawl tickets bought</span><div class="meter"><i style="width:${crawl?Math.round(bought/crawl*100):0}%"></i></div></div>
+      <div class="stat"><b>${stay.length}</b><span>Staying over, ${c("overnight","maybe")} maybe</span></div>
+      <div class="stat"><b>${cars.length}</b><span>Cars to register</span></div>
+      <div class="stat"><b>${g.filter(x=>x.air_mattress&&x.overnight!=="no").length}</b><span>Bringing air mattresses</span></div>
+    </div>
+    <div class="cols" style="margin-top:16px">
+      <section class="card"><h3 class="h3">Share the link</h3>
+        <div class="row" style="margin-top:12px;flex-wrap:nowrap"><input readonly value="${esc(this.link())}" aria-label="Guest link"><button class="btn sm" data-a="copylink">Copy</button></div>
+        <button class="btn ghost sm" style="margin-top:10px" data-a="copyinvite">Copy invite message</button></section>
+      <section class="card"><h3 class="h3">Still need a ticket (${need.length})</h3><p style="margin:10px 0 0">${names(need)}</p>${need.length?`<button class="btn ghost sm" style="margin-top:12px" data-a="nudge">Email everyone a reminder</button>`:""}</section>
+      <section class="card"><h3 class="h3">Sleeping arrangements</h3>
+        <dl class="kv" style="margin-top:12px"><dt>Basement</dt><dd>${names(stay.filter(x=>x.sleep_spot==="basement"))}</dd><dt>Third floor</dt><dd>${names(stay.filter(x=>x.sleep_spot==="third_floor"))}</dd>${stay.some(x=>x.sleep_spot==="other")?`<dt>Other</dt><dd>${names(stay.filter(x=>x.sleep_spot==="other"))}</dd>`:""}<dt>Not assigned</dt><dd>${names(stay.filter(x=>!x.sleep_spot))}</dd><dt>Maybe staying</dt><dd>${names(g.filter(x=>x.overnight==="maybe"))}</dd></dl>
+        <p class="small dim" style="margin:12px 0 0">Assign spots from the Guests tab.</p></section>
+      <section class="card"><h3 class="h3">Recent activity</h3>
+        ${recent.length?recent.map(x=>`<div class="gr"><span>${esc(x.name)}</span><span class="dim small">${ago(x.updated_at)}</span></div>`).join(""):`<div class="empty" style="margin-top:12px">No RSVPs yet.</div>`}</section>
+    </div>`;
+  },
+  b_overview(){
+    const s=this.data.settings;
+    $("[data-a=copylink]").onclick=()=>copy(this.link(),"Link copied");
+    $("[data-a=copyinvite]").onclick=()=>copy(`${s.title||"New Year's Eve"}: pregame at my place, the Wrigleyville bar crawl, and you can stay the night.\n\nRSVP here, just enter your email: ${this.link()}`,"Invite copied");
+    const n=$("[data-a=nudge]");if(n)n.onclick=()=>{this.tab="email";this.render();$("#es").value="Reminder: get your bar crawl ticket";$("#em").value=`If you haven't bought your bar crawl ticket yet, the link${s.promo_code?" and promo code are":" is"} on the party page. Once you buy it, open the page and mark it as bought on your RSVP.`};
+  },
+
+  t_guests(){
+    const f=[["all","All"],["pregame","Pregame yes"],["maybe","Maybes"],["needticket","Needs ticket"],["overnight","Staying"],["unassigned","No sleep spot"],["out","Not coming"]];
+    const cols=[["name","Name"],["email","Email"],["pregame","Pregame"],["ticket","Ticket"],["overnight","Overnight"],["sleep_spot","Spot"],["devices","Devices"],["last_seen","Last active"]];
+    return `<section class="card" style="margin-top:0">
+      <div class="between"><div class="chips">${f.map(([k,l])=>`<button class="chip ${this.filter===k?"on":""}" data-f="${k}">${l}</button>`).join("")}</div>
+      <div class="row"><button class="btn ghost sm" data-a="names">Copy names</button><button class="btn ghost sm" data-a="emails">Copy emails</button><button class="btn ghost sm" data-a="csv">Download CSV</button></div></div>
+      <input id="q" style="margin-top:14px" placeholder="Search name, email, phone, plate" value="${esc(this.q)}" aria-label="Search guests">
+      <div class="scroll" style="margin-top:8px"><table><thead><tr>${cols.map(([k,l])=>`<th data-s="${k}">${l}${this.sort.k===k?(this.sort.d>0?" ↑":" ↓"):""}</th>`).join("")}</tr></thead><tbody id="gb"></tbody></table></div>
+      <p class="small dim" id="gc" style="margin:12px 0 0"></p></section>`;
+  },
+  rows(){
+    const q=this.q.toLowerCase(),f=this.filter;
+    const r=this.data.guests.filter(x=>{
+      if(q&&![x.name,x.email,x.phone,x.car_plate].join(" ").toLowerCase().includes(q))return false;
+      return f==="all"||(f==="pregame"&&x.pregame==="yes")||(f==="maybe"&&(x.pregame==="maybe"||x.overnight==="maybe"))||(f==="needticket"&&x.ticket==="no")||(f==="overnight"&&x.overnight==="yes")||(f==="unassigned"&&x.overnight==="yes"&&!x.sleep_spot)||(f==="out"&&x.pregame==="no"&&x.ticket!=="yes");
+    });
+    const{k,d}=this.sort;return r.sort((a,b)=>{const A1=a[k]??"",B1=b[k]??"";return(typeof A1==="number"?A1-B1:String(A1).localeCompare(String(B1)))*d});
+  },
+  b_guests(){
+    const draw=()=>{const r=this.rows();
+      $("#gb").innerHTML=r.map(x=>`<tr data-id="${x.id}" tabindex="0"><td><b>${esc(x.name)}</b></td><td class="muted">${esc(x.email)}</td><td>${pill("pregame",x.pregame)}</td><td>${pill("ticket",x.ticket)}</td><td>${pill("overnight",x.overnight)}</td><td>${x.overnight==="no"?'<span class="dim">-</span>':esc(L.spot[x.sleep_spot])}</td><td>${x.devices}</td><td class="dim">${ago(x.last_seen)}</td></tr>`).join("")||`<tr><td colspan="8" class="muted">No guests match.</td></tr>`;
+      $("#gc").textContent=`Showing ${r.length} of ${this.data.guests.length}. Select a guest to edit, assign a sleeping spot, or remove them.`;
+      $$("#gb tr[data-id]").forEach(tr=>{tr.onclick=()=>this.openGuest(tr.dataset.id);tr.onkeydown=e=>{if(e.key==="Enter")this.openGuest(tr.dataset.id)}});};
+    draw();
+    $$("[data-f]").forEach(b=>b.onclick=()=>{this.filter=b.dataset.f;$$("[data-f]").forEach(x=>x.classList.toggle("on",x===b));draw()});
+    $("#q").oninput=e=>{this.q=e.target.value;draw()};
+    $$("th[data-s]").forEach(th=>th.onclick=()=>{const k=th.dataset.s;this.sort=this.sort.k===k?{k,d:-this.sort.d}:{k,d:1};this.render()});
+    $("[data-a=names]").onclick=()=>copy(this.rows().map(x=>x.name).join("\n"),"Names copied");
+    $("[data-a=emails]").onclick=()=>copy(this.rows().map(x=>x.email).join(", "),"Emails copied");
+    $("[data-a=csv]").onclick=()=>this.csv(this.rows(),["name","email","phone","pregame","ticket","overnight","is_21","sleep_spot","air_mattress","bringing_car","car_make","car_model","car_color","car_plate","car_state","created_at","updated_at"],"nye-guests.csv");
+  },
+  csv(rows,cols,file){const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const csv=[cols.join(","),...rows.map(r=>cols.map(c=>q(r[c])).join(","))].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=file;document.body.appendChild(a);a.click();a.remove()},
+  openGuest(id){
+    const x=this.data.guests.find(g=>g.id===id);if(!x)return;
+    const d=drawer(`<div class="between"><h3>${esc(x.name)}</h3><button class="btn ghost sm" data-close>Close</button></div>
+      <p class="small muted" style="margin:6px 0 0">RSVPed ${new Date(x.created_at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})} · Updated ${ago(x.updated_at)}</p>
+      ${rsvpForm(x,{admin:true})}
+      <button class="btn block" style="margin-top:18px" id="gs">Save changes</button>
+      <div class="l" style="margin-top:28px">Devices (${x.devices})</div>
+      ${x.device_list.length?x.device_list.map(v=>`<div class="gr"><span>${esc(v.label||"Device")}</span><span class="dim small">Active ${ago(v.last_seen)}</span></div>`).join(""):`<div class="empty">Not logged in on any device.</div>`}
+      ${x.devices?`<button class="btn ghost sm" style="margin-top:12px" id="gso">Log out all devices</button>`:""}
+      <div class="l" style="margin-top:28px">Remove guest</div>
+      <p class="small muted" style="margin:0 0 10px">Deletes their RSVP, car details, devices, and login codes. If they come back, they start fresh like they were never here.</p>
+      <button class="btn danger" id="gr">Remove ${esc(x.name.split(" ")[0])} completely</button>`);
+    const form=$("form.rsvp",d);wireForm(form);
+    $("#gs",d).onclick=async()=>{const err=$("[data-err]",form);err.textContent="";const v=readForm(form,true);
+      if(!v.name){err.textContent="Name is required.";return}
+      try{const r=await rpc("nye_admin_update_guest",{p_session:this.session,p_id:x.id,p_data:v});Object.assign(x,r);closeLayer();this.render();toast("Guest updated")}catch(e){err.textContent=e.message}};
+    const so=$("#gso",d);if(so)so.onclick=async()=>{try{await rpc("nye_admin_sign_out_devices",{p_session:this.session,p_id:x.id});x.devices=0;x.device_list=[];closeLayer();this.render();toast("Logged out of all devices")}catch(e){this.fail(e)}};
+    $("#gr",d).onclick=()=>this.confirm(`Remove ${x.name}?`,`This permanently deletes ${esc(x.name)} (${esc(x.email)}) and everything tied to them. This can't be undone.`,"Remove permanently",async()=>{
+      try{await rpc("nye_admin_remove_guest",{p_session:this.session,p_id:x.id});this.data.guests=this.data.guests.filter(g=>g.id!==x.id);this.render();toast(`${x.name} removed`)}catch(e){this.fail(e)}},{danger:true,typed:"REMOVE"});
+  },
+
+  t_cars(){
+    const cars=this.data.guests.filter(x=>x.bringing_car);
+    return `<section class="card" style="margin-top:0"><div class="between">${secH("car","Cars staying overnight",`${cars.length} to register with the city`)}
+      <div class="row"><button class="btn ghost sm" data-a="carcopy">Copy as text</button><button class="btn ghost sm" data-a="carcsv">Download CSV</button></div></div>
+      ${cars.length?`<div class="scroll"><table><thead><tr><th>Guest</th><th>Make</th><th>Model</th><th>Color</th><th>Plate</th><th>State</th><th>Phone</th><th>Overnight</th></tr></thead><tbody>${cars.map(x=>`<tr data-id="${x.id}" tabindex="0"><td><b>${esc(x.name)}</b></td><td>${esc(x.car_make)}</td><td>${esc(x.car_model)}</td><td>${esc(x.car_color)}</td><td style="font-family:ui-monospace,Menlo,monospace">${esc(x.car_plate)}</td><td>${esc(x.car_state)}</td><td class="muted">${esc(x.phone||"")}</td><td>${pill("overnight",x.overnight)}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">No cars yet. Guests who stay over and drive add their car on their RSVP.</div>`}
+    </section>`;
+  },
+  b_cars(){
+    const cars=this.data.guests.filter(x=>x.bringing_car);
+    $("[data-a=carcopy]").onclick=()=>copy(cars.map(x=>`${x.car_color} ${x.car_make} ${x.car_model}, plate ${x.car_plate} (${x.car_state}), owner ${x.name}`).join("\n")||"No cars yet","Car list copied");
+    $("[data-a=carcsv]").onclick=()=>this.csv(cars,["name","phone","car_make","car_model","car_color","car_plate","car_state","overnight"],"nye-cars.csv");
+    $$("tr[data-id]").forEach(tr=>tr.onclick=()=>this.openGuest(tr.dataset.id));
+  },
+
+  t_details(){
+    const d=this.draft;
+    const input=([k,l,type,help])=>{
+      if(type==="toggle")return `<div class="toggle"><div><b>${esc(l)}</b><div class="small muted">${esc(help||"")}</div></div><label class="switch"><input type="checkbox" data-k="${k}" ${d[k]!==false?"checked":""} aria-label="${esc(l)}"><i></i></label></div>`;
+      if(type==="schedule"||type==="transit"){const arr=Array.isArray(d[k])?d[k]:[];const f2=type==="schedule"?"what":"step";
+        return `<div data-list="${k}" style="margin-top:14px">${arr.map((r,i)=>`<div class="lrow"><input data-li="${i}" data-lf="time" value="${esc(r.time)}" placeholder="${type==="schedule"?"7:00 PM":"8:12 PM"}" aria-label="Time"><textarea data-li="${i}" data-lf="${f2}" style="min-height:46px" placeholder="${type==="schedule"?"Pregame starts":"Train from the station near the house"}" aria-label="Details">${esc(r[f2])}</textarea><button class="btn ghost sm" data-rm="${i}" style="min-height:46px">Remove</button></div>`).join("")}
+          <button class="btn ghost sm" data-add="${k}">Add ${type==="schedule"?"a time":"a step"}</button></div>`}
+      if(type==="sections"){const arr=Array.isArray(d.sections)?d.sections:[];
+        return `<p class="small muted" style="margin:4px 0 12px">Add anything else guests should see, like food, games, or a playlist.</p><div data-list="sections">${arr.map((r,i)=>`<div class="srow"><div class="between" style="margin-bottom:8px"><span class="small dim">Section ${i+1}</span><button class="btn ghost sm" data-rm="${i}">Remove</button></div><input data-li="${i}" data-lf="title" value="${esc(r.title)}" placeholder="Title" aria-label="Section title"><textarea data-li="${i}" data-lf="body" style="margin-top:8px" placeholder="Details" aria-label="Section details">${esc(r.body)}</textarea></div>`).join("")}
+          <button class="btn ghost sm" data-add="sections">Add a section</button></div>`}
+      const id="d_"+k;
+      return `<label class="l" for="${id}">${esc(l)}</label>${type==="textarea"?`<textarea id="${id}" data-k="${k}">${esc(d[k])}</textarea>`:`<input id="${id}" data-k="${k}" type="${type||"text"}" value="${esc(d[k])}">`}`;
+    };
+    return `<div class="dgrid">${FIELDS.map(g=>`<section class="card"><h3 class="h3" style="font-size:24px;margin-bottom:4px">${esc(g.g)}</h3>${g.items.map(input).join("")}</section>`).join("")}</div>
+    <div class="savebar"><div class="in"><span class="small muted" id="sv" style="margin-right:auto;align-self:center">${this.dirty?'<span class="dot"></span>Unsaved changes':"All changes saved"}</span><button class="btn ghost" data-a="discard" ${this.dirty?"":"disabled"}>Discard</button><button class="btn ghost" data-a="save">Save</button><button class="btn" data-a="savemail">Save and email guests</button></div></div>`;
+  },
+  b_details(){
+    const mark=()=>{if(!this.dirty){this.dirty=true;$("#sv").innerHTML='<span class="dot"></span>Unsaved changes';$("[data-a=discard]").disabled=false}};
+    $$("[data-k]").forEach(i=>i.oninput=i.onchange=()=>{this.draft[i.dataset.k]=i.type==="checkbox"?i.checked:i.value;mark()});
+    $$("[data-list]").forEach(box=>{const k=box.dataset.list;
+      $$("[data-li]",box).forEach(i=>i.oninput=()=>{this.draft[k][+i.dataset.li][i.dataset.lf]=i.value;mark()});
+      $$("[data-rm]",box).forEach(b=>b.onclick=()=>{this.draft[k].splice(+b.dataset.rm,1);this.dirty=true;const y=scrollY;this.render();scrollTo(0,y)});
+      $("[data-add]",box).onclick=()=>{if(!Array.isArray(this.draft[k]))this.draft[k]=[];this.draft[k].push(k==="sections"?{title:"",body:""}:k==="schedule"?{time:"",what:""}:{time:"",step:""});this.dirty=true;const y=scrollY;this.render();scrollTo(0,y);const ins=$$(`[data-list=${k}] [data-li]`);const t=ins[ins.length-2];t&&t.focus()};
+    });
+    $("[data-a=discard]").onclick=()=>{this.draft=clone(this.data.settings);this.dirty=false;this.render()};
+    $("[data-a=save]").onclick=()=>this.saveDetails(false);
+    $("[data-a=savemail]").onclick=()=>this.saveDetails(true);
+  },
+  changes(){const a=this.data.settings,b=this.clean();return Object.keys(LABELS).filter(k=>JSON.stringify(a[k]??"")!==JSON.stringify(b[k]??"")).map(k=>LABELS[k])},
+  clean(){const d=clone(this.draft);["schedule","transit"].forEach(k=>d[k]=(d[k]||[]).filter(r=>r.time||r.what||r.step));d.sections=(d.sections||[]).filter(r=>r.title||r.body);return d},
+  async saveDetails(mail){
+    const tl=String(this.draft.ticket_link||"").trim();if(tl&&!safeUrl(tl)){toast("The ticket link must start with https://");$("#d_ticket_link").focus();return}
+    const changed=this.changes();
+    if(!mail){try{this.data.settings=await rpc("nye_admin_save_settings",{p_session:this.session,p_settings:this.clean()});this.draft=clone(this.data.settings);this.dirty=false;this.render();toast("Saved. Guests see it now.")}catch(e){this.fail(e)}return}
+    if(!this.data.mail.configured){toast("Connect email in Email setup first");return}
+    const m=modal(`<h3>Save and email guests</h3><p class="muted" style="margin:6px 0 0">Goes to all ${this.data.guests.length} guests from NYE Planning Agent.</p>
+      <label class="l" for="ms">Subject</label><input id="ms" value="Party update: new details posted">
+      <label class="l" for="mm">Message</label><textarea id="mm" style="min-height:120px">New details are up on the party page. Take a look when you get a chance.</textarea>
+      ${changed.length?`<label class="check"><input type="checkbox" id="mc" checked><span>Include what changed: ${esc(changed.join(", "))}</span></label>`:""}
+      <div class="err" id="mx"></div><div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="mgo">Save and send</button></div>`);
+    $("#mgo",m).onclick=async()=>{const b=$("#mgo",m);b.disabled=true;b.textContent="Sending...";
+      try{this.data.settings=await rpc("nye_admin_save_settings",{p_session:this.session,p_settings:this.clean()});this.draft=clone(this.data.settings);this.dirty=false;
+        const r=await rpc("nye_admin_email_guests",{p_session:this.session,p_subject:$("#ms",m).value,p_message:$("#mm",m).value,p_changes:$("#mc",m)?.checked?changed:[]});
+        if(r.error){$("#mx",m).textContent="Saved, but not emailed: "+r.error;b.disabled=false;b.textContent="Save and send";return}
+        closeLayer();await this.load();this.render();toast(`Saved and emailed ${r.recipients} guests`)}catch(e){$("#mx",m).textContent=e.message;b.disabled=false;b.textContent="Save and send"}};
+  },
+
+  t_email(){
+    const m=this.data.mail;
+    return `<div class="cols"><section class="card">${secH("mail","Email all guests",`${this.data.guests.length} recipients, from NYE Planning Agent`)}
+      <label class="l" for="es">Subject</label><input id="es" placeholder="Train times are posted">
+      <label class="l" for="em">Message</label><textarea id="em" style="min-height:170px" placeholder="Write your update. Every email includes a button to open the party page."></textarea>
+      <button class="btn block" style="margin-top:16px" data-a="send" ${m.configured?"":"disabled"}>Send to everyone</button><div class="err" id="ex"></div>
+      <p class="small dim" style="margin:12px 0 0">The free Resend plan allows 100 emails a day. ${m.sent_today} sent in the last 24 hours.</p></section>
+      <section class="card">${secH("list","Sent emails","Most recent first")}
+      ${m.log.length?m.log.map(l=>`<div class="gr"><span>${esc(l.subject||l.kind)} <span class="dim small">· ${l.recipients} ${l.recipients===1?"person":"people"}</span></span><span class="small ${l.status&&l.status<400?"":"dim"}">${l.status?(l.status<400?"Sent":"Failed ("+l.status+")"):"Sending"} · ${ago(l.created_at)}</span></div>`).join(""):`<div class="empty">Nothing sent yet.</div>`}</section></div>`;
+  },
+  b_email(){
+    $("[data-a=send]").onclick=()=>{const s=$("#es").value.trim(),msg=$("#em").value.trim();$("#ex").textContent="";
+      if(!s||!msg){$("#ex").textContent="Add a subject and a message.";return}
+      this.confirm("Send this email?",`It goes to all ${this.data.guests.length} guests right away.`,"Send",async()=>{
+        try{const r=await rpc("nye_admin_email_guests",{p_session:this.session,p_subject:s,p_message:msg,p_changes:[]});if(r.error){toast(r.error);return}await this.load();this.render();toast(`Sent to ${r.recipients} guests`)}catch(e){this.fail(e)}})};
+  },
+
+  t_setup(){
+    const m=this.data.mail;
+    return `<div class="cols"><section class="card">${secH("mail","Email setup",m.configured?`Connected, sending from ${m.from}`:"Not connected yet")}
+      <p class="muted" style="margin:0">Login codes, confirmations, and updates send through Resend from your vibance.co domain, with the sender name NYE Planning Agent. Free for up to 100 emails a day.</p>
+      <ol style="padding-left:20px;color:var(--ink2);margin:16px 0 0">
+        <li style="margin-bottom:8px">Create a free account at <a href="https://resend.com/signup" target="_blank" rel="noopener">resend.com</a>.</li>
+        <li style="margin-bottom:8px">Go to Domains, click Add domain, and enter <b>nye.vibance.co</b>.</li>
+        <li style="margin-bottom:8px">Click Auto configure and sign in to the Cloudflare account that holds vibance.co, or add the DNS records Resend shows in Cloudflare. Wait until the domain says Verified.</li>
+        <li style="margin-bottom:8px">Go to API Keys, click Create API key, choose Sending access for nye.vibance.co, and copy the key.</li>
+        <li>Paste the key below and click Save.</li>
+      </ol>
+      <label class="l" for="rk">Resend API key</label><input id="rk" type="password" autocomplete="off" placeholder="${m.has_key?"Saved. Paste a new key to replace it.":"re_..."}">
+      <label class="l" for="rf">Send from</label><input id="rf" type="email" value="${esc(m.from||"rsvp@nye.vibance.co")}">
+      <div class="row" style="margin-top:14px"><button class="btn" data-a="saveresend">Save</button><button class="btn ghost" data-a="test" ${m.configured?"":"disabled"}>Send me a test email</button></div>
+      <div class="err" id="ux"></div></section>
+      <section class="card">${secH("list","How guests log in","")}
+      <ul class="list"><li>First time: they enter their email and fill out the RSVP. No code needed.</li><li>They get a confirmation email, which also catches typos in their address.</li><li>Same device later: they're already logged in.</li><li>New device: they enter their email and get a 6-digit code.</li><li>Codes expire in 15 minutes and lock after 5 wrong tries.</li></ul>
+      ${m.log.length&&m.log[0].error?`<div class="l">Last error from Resend</div><p class="small muted" style="margin:0">${esc(m.log[0].error)}</p>`:""}</section></div>`;
+  },
+  b_setup(){
+    $("[data-a=saveresend]").onclick=async()=>{$("#ux").textContent="";try{const r=await rpc("nye_admin_set_resend",{p_session:this.session,p_key:$("#rk").value.trim(),p_from:$("#rf").value.trim()});if(r.error){$("#ux").textContent=r.error;return}await this.load();this.render();toast("Email connected. Send yourself a test.")}catch(e){this.fail(e)}};
+    $("[data-a=test]").onclick=async()=>{try{await rpc("nye_admin_test_mail",{p_session:this.session});toast("Test sent to your host email. Check your inbox.");setTimeout(async()=>{await this.load();if(this.tab==="setup")this.render()},6000)}catch(e){this.fail(e)}};
+  },
+
+  t_account(){
+    return `<div class="cols"><form class="card" id="pf" novalidate>${secH("shield","Change password","Anyone with the link can reach the host login page")}
+      <label class="l" for="po">Current password</label><input id="po" type="password" autocomplete="current-password">
+      <label class="l" for="pn">New password</label><input id="pn" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+      <button class="btn block" style="margin-top:16px">Update password</button><div class="err" id="px"></div></form>
+      <section class="card">${secH("user","Log out","")}<p class="muted" style="margin:0 0 14px">Logs this device out of the host dashboard.</p><button class="btn ghost" data-a="logout">Log out</button></section></div>`;
+  },
+  b_account(){
+    $("#pf").onsubmit=async e=>{e.preventDefault();$("#px").textContent="";try{const r=await rpc("nye_admin_change_password",{p_session:this.session,p_old:$("#po").value,p_new:$("#pn").value});if(r.error){$("#px").textContent=r.error;return}$("#po").value="";$("#pn").value="";toast("Password updated")}catch(err){this.fail(err)}};
+    $("[data-a=logout]").onclick=async()=>{try{await rpc("nye_admin_logout",{p_session:this.session})}catch(e){}store("nye_admin",null);this.session=null;this.login();};
+  }
+};
+
+let mode="";
+function route(){const want=ADMIN_HOST||(location.hash==="#admin"&&!GUEST_HOST)?"admin":"guest";if(want===mode)return;mode=want;closeLayer();clearInterval(cdTimer);if(want==="admin")A.start();else G.start()}
+window.addEventListener("hashchange",route);
+route();
+}
+</script>
+</body>
+</html>
