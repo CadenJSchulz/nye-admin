@@ -841,6 +841,64 @@ body.admin .fp-panel select{width:100%}
 .sntk div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--sep)}
 .sntk b{font-weight:600;min-width:0;overflow-wrap:anywhere}
 .sntk i{font-style:normal;opacity:.65;white-space:nowrap}
+
+/* solid top bar so nothing reads through it */
+.nav.solid{background:var(--bg)}
+#todo:empty{display:none}
+.todo i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--blue)}
+.todo .k{flex:1;text-align:left;color:var(--t1)}
+.snv.lnk{padding:0}
+
+/* tab bar: every tab named */
+.tabbar button,.tabbar button.on{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;height:54px;padding:0 2px;font-size:11px;line-height:1.1}
+.tabbar button span,.tabbar button.on span{max-width:none;opacity:1;margin:0}
+.tabbar button{color:rgba(255,255,255,.76)}
+.tabbar button.on{color:var(--t1)}
+.tabbar svg{width:21px;height:21px}
+
+/* tonight */
+.tn{background:linear-gradient(160deg,#101B30 0%,#1C3566 100%);color:#fff;border-radius:var(--rc);padding:20px;margin:0 0 14px;box-shadow:var(--sh2)}
+.tn-top{display:flex;justify-content:space-between;gap:10px;font:700 13px var(--sans);color:#F2D79B}
+.tn-top span+span{color:rgba(255,255,255,.7);font-weight:500;text-align:right}
+.tn-in{margin-top:18px;font:700 44px/1.05 var(--disp);letter-spacing:-.04em}
+.tn h2{margin:6px 0 2px;font:700 21px var(--sans);letter-spacing:-.02em}
+.tn-sub{font:500 14px var(--alt);color:rgba(255,255,255,.72)}
+.tn-go{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;margin-top:16px;border-radius:18px;background:#fff;color:#112033;font:700 16px var(--sans);text-decoration:none}
+.tn-go svg{width:19px;height:19px}
+.tn-row{display:flex;gap:8px;margin-top:10px}
+.tn-a{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:18px;background:rgba(255,255,255,.12);color:#fff;font:700 12.5px var(--sans);text-decoration:none;text-align:center}
+.tn-a svg{width:20px;height:20px}
+.tn-a:active,.tn-go:active{transform:scale(.96)}
+.tn-then{display:flex;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.14);font:500 14px var(--sans)}
+.tn-then span{color:rgba(255,255,255,.6)}
+.tn-then b{flex:1;min-width:0}
+.tn-then i{font-style:normal;color:rgba(255,255,255,.75);white-space:nowrap}
+
+
+/* night theme, preview only (?night=1) */
+html.night{color-scheme:dark;--white:#162137;--bg:#0B1220;--soft:#1B2842;--tint:#1E2B47;--tint2:#233252;--tint3:#2A3B5F;
+  --t1:#F4F1EA;--t2:#AEB8CC;--t3:#9AA6BD;--t4:rgba(174,184,204,.55);--navy:#0B1220;--inv:#14192A;
+  --blue:#E4C27A;--blue1:#6E5C38;--blue2:#CDAA63;--royal:#E4C27A;--royal-ink:#EFD398;--peri:#3A3456;--aqua:#1F3A4A;
+  --border:#2A3856;--sep:#26334F;--s1:#162137;--ink2:#D5DBE8;
+  --green-ink:#7BD8AC;--amber-ink:#F0C27E;--red-ink:#F29AA7;
+  --g-btn:linear-gradient(135deg,#F2D79B 0%,#E4C27A 60%,#D3AC5E 100%);
+  --sh1:0 1px 2px rgba(0,0,0,.35);--sh2:0 16px 40px rgba(0,0,0,.45);--sh-btn:0 6px 18px rgba(228,194,122,.18)}
+html.night .nav.solid{background:#0B1220;box-shadow:0 1px 0 #26334F}
+html.night body::before{opacity:.12}
+html.night .amb{opacity:.14}
+html.night .rules{background:#162137}
+html.night .tabbar{background:#1F2C49;box-shadow:0 12px 32px rgba(0,0,0,.5),inset 0 0 0 1px #30416A}
+html.night .tabbar button{color:rgba(244,241,234,.75)}
+html.night .tabbar .tb-ind,html.night .tabbar button.on{color:#14192A}
+html.night .tabbar .tb-ind{background:#E4C27A}
+html.night .tabbar:not(:has(.tb-ind)) button.on,html.night .tabbar .tb-in:not(.ready) button.on{background:#E4C27A}
+html.night .sgc>i,html.night .tl .tm,html.night .jr .tm,html.night .ru-ic{background:#0B1220;color:#F4F1EA}
+html.night .sgc button.on{color:#F4F1EA}
+html.night .tkt-top{background:linear-gradient(135deg,#2A3B66,#1C2A4C);color:#F4F1EA}
+html.night .tn{background:linear-gradient(160deg,#1E2C4E 0%,#3A2F52 100%);box-shadow:inset 0 0 0 1px rgba(228,194,122,.35)}
+html.night .hc{background:radial-gradient(130% 95% at 50% -15%,rgba(228,194,122,.2) 0%,rgba(228,194,122,0) 70%),var(--white)}
+html.night .fp-seg button.on{background:#E4C27A;color:#14192A}
+html.night .fp-seg button.on sup{background:rgba(0,0,0,.14)}
 </style>
 </head>
 <body>
@@ -1338,6 +1396,32 @@ function readForm(form){
 /* =====================================================================
    GUEST
    ===================================================================== */
+/* Tonight mode: Dec 31 until noon on Jan 1. Preview any moment with ?tonight=18:06 */
+const SIM=(()=>{const m=/[?&]tonight=(\d{1,2})(?::|%3A)?(\d{2})?/.exec(location.search);return m?{h:+m[1],m:+(m[2]||0),at:Date.now()}:null})();
+function NOW(date){
+  if(!SIM||!date)return Date.now();
+  const base=Date.parse(`${date}T00:00:00-06:00`);
+  return base+((SIM.h<6?24:0)+SIM.h)*36e5+SIM.m*6e4+(Date.now()-SIM.at);
+}
+const STATION="Glen Ellyn Metra Station, 551 Crescent Blvd, Glen Ellyn, IL 60137";
+function tonightOn(date){const d=Date.parse(`${date}T00:00:00-06:00`),n=NOW(date);return !isNaN(d)&&n>=d&&n<d+36*36e5}
+const inTxt=ms=>{const m=Math.max(1,Math.ceil(ms/6e4)),h=Math.floor(m/60);return h?`${h} hr${m%60?` ${m%60} min`:""}`:`${m} min`};
+function tonightHtml(e){
+  const now=NOW(e.date);let prev=null;
+  const s=(e.schedule||[]).filter(x=>x&&x.what).map(x=>{const t=evTime(e.date,x.time,prev);if(t)prev=t;return {...x,t}}).filter(x=>x.t);
+  const i=s.findIndex(x=>x.t>now),next=i<0?null:s[i],cur=i<0?s[s.length-1]:s[i-1],after=i<0?null:s[i+1];
+  const url=safeUrl(e.ticket_link),phone=String(e.host_phone||"").replace(/[^\d+]/g,"");
+  const out=h=>` target="_blank" rel="noopener" href="${esc(h)}"`;
+  const to=next&&i===0&&e.address?["Directions to the house",mapsUrl(e.address)]:next&&/train|metra|leave/i.test(next.what)?["Walk to the station",mapsUrl(STATION)]:null;
+  const btn=(ic,label,h)=>`<a class="tn-a"${out(h)}>${IC[ic]}<span>${label}</span></a>`;
+  const [a,b]=splitT(next&&next.time);
+  return `<div class="tn-top"><span>${SIM?"Preview":"Tonight"}</span>${cur?`<span>Now: ${esc(cur.what)}</span>`:""}</div>
+    ${next?`<div class="tn-in">In ${inTxt(next.t-now)}</div><h2>${esc(next.what)}</h2><div class="tn-sub">${esc(a)} ${esc(b)}${next.sub?` · ${esc(next.sub)}`:""}</div>`
+      :`<div class="tn-in">Happy New Year</div><h2>Get home safe</h2><div class="tn-sub">Ride together and split the fare.</div>`}
+    ${to?`<a class="tn-go"${out(to[1])}>${IC.nav}<span>${to[0]}</span></a>`:""}
+    <div class="tn-row">${url?btn("ticket","Wristbands",url):""}${e.address?btn("moon","Ride home",uberUrl(e.address)):""}${phone?`<a class="tn-a" href="sms:${esc(phone)}">${IC.msg}<span>Text ${esc(e.host_name||"Caden")}</span></a>`:""}</div>
+    ${after?`<div class="tn-then"><span>Then</span><b>${esc(after.what)}</b><i>${esc(after.time)}</i></div>`:""}`;
+}
 const TABS=[["home","Home","home"],["plan","Plan","clock"],["travel","Travel","train"],["crawl","Crawl","ticket"],["stay","Stay","moon"]];
 const TITLES={home:"Home",plan:"The night",travel:"Travel",crawl:"Bar crawl",stay:"Overnight"};
 function topoSvg(){
@@ -1367,6 +1451,8 @@ const G={
   session:null,ev:null,me:null,tab:"home",seg:"there",step:"email",email:"",firstName:"",cooldown:0,
   async start(){
     intro();
+    try{const q=/[?&]night=([01])/.exec(location.search);if(q)sessionStorage.setItem("nye_night",q[1]);
+      const on=sessionStorage.getItem("nye_night")==="1";ROOT.classList.toggle("night",on);if(on)$('meta[name="theme-color"]').content="#0B1220"}catch(_){}
     const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){this._deep=h;history.replaceState(null,"",location.pathname+location.search)}
     this.session=store("nye_session");this.email=store("nye_email")||"";
     try{const r=await rpc("nye_event",{p_session:this.session});this.ev=r.event||{};this.me=r.me;
@@ -1482,7 +1568,7 @@ const G={
     $$(".tabbar [data-tab]").forEach(b=>{const on=b.dataset.tab===this.tab;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
     placePill(!dir);
     this.bindView(v);startCountdowns(this.ev.date);onScroll();
-    clearInterval(this._poll);if(this.tab==="stay")this.stayLive();if(this.tab==="home")this.loadSnacks();
+    clearInterval(this._poll);if(this.tab==="stay")this.stayLive();if(this.tab==="home"){this.loadSnacks();if($("#tonight"))this._poll=setInterval(()=>this.paintTonight(),15000)}
     reveal([...v.children].flatMap(c=>c.id==="segv"?[...c.children]:[c]));
   },
   bindView(root){
@@ -1501,11 +1587,11 @@ const G={
   snackCard(){
     const m=this.me,others=(this._snacks||[]).filter(x=>!x.me);
     return `<div class="lh"><span>Bring one thing</span>${m.snack?`<button class="lnk" data-act="snack">Change</button>`:""}</div>
-      ${m.pregame==="no"?"":m.snack?`<div class="li"><span class="k">You</span><span class="v snv">${esc(m.snack)}</span></div>`:`<div class="snp"><button class="b pri full" data-act="snack">Pick yours</button></div>`}
+      ${m.pregame==="no"?"":m.snack?`<div class="li"><span class="k">You</span><span class="v snv">${esc(m.snack)}</span></div>`:`<div class="li"><span class="k">You</span><button class="lnk snv" data-act="snack">Add yours</button></div>`}
       ${others.map(x=>`<div class="li"><span class="k">${esc(x.n)}</span><span class="v snv">${esc(x.item)}</span></div>`).join("")}
       <div class="snf">Plus your own drinks. BYOB.</div>`;
   },
-  paintSnacks(){const c=$("#snacks");if(c){c.innerHTML=this.snackCard();this.bindView(c)}},
+  paintSnacks(){const c=$("#snacks");if(c){c.innerHTML=this.snackCard();this.bindView(c)}const t=$("#todo");if(t){t.innerHTML=this.todoCard();this.bindView(t)}},
   async loadSnacks(){
     try{const l=await rpc("nye_snacks",{p_session:this.session});if(!Array.isArray(l))return;
       const same=JSON.stringify(l)===JSON.stringify(this._snacks||[]);this._snacks=l;if(!same)this.paintSnacks()}catch(e){}
@@ -1521,6 +1607,15 @@ const G={
       catch(e){busy(b,false,"Save");er.textContent=e.message}};
   },
 
+  todoCard(){
+    const m=this.me,e=this.ev,l=[];
+    if(m.pregame!=="no"&&!m.snack)l.push(['data-act="snack"',"Pick what you will bring"]);
+    if(m.ticket==="no")l.push(['data-go="crawl"',"Get your crawl ticket"]);
+    if((m.overnight==="yes"||m.overnight==="maybe")&&!m.spot_id&&m.spot_by!=="host"&&m.sleep_spot!=="other"&&FP.spots(e.floorplan).length)l.push(['data-go="stay"',"Claim a sleeping spot"]);
+    return l.length?`<div class="lh"><span>To do</span><span class="lh-r">${l.length} left</span></div>${l.map(([a,t])=>`<button class="li tap todo" ${a}><i></i><span class="k">${t}</span>${IC.chev}</button>`).join("")}`:"";
+  },
+  paintTonight(){const c=$("#tonight");if(!c)return;const h=tonightHtml(this.ev);if(c.innerHTML!==h)c.innerHTML=h},
+
   v_home(){
     const e=this.ev,m=this.me,first=String(m.name||"").trim().split(" ")[0];
     const [pt,pa]=splitT(e.pregame_time);
@@ -1528,16 +1623,17 @@ const G={
     const custom=(e.sections||[]).filter(s=>s&&(s.title||s.body));
     const phone=String(e.host_phone||"").replace(/[^\d+]/g,"");
     const going=g?g.filter(x=>x.pregame==="yes").length:0;
+    const live=tonightOn(e.date);
     return `<h1 class="lt">Hi, ${esc(first)}</h1>
-    <section class="gc hc"><div class="eyebrow">${esc(fmtShort(e.date))}</div><div class="cd" data-cd role="timer" aria-label="Countdown to midnight"></div><div class="cdcap">until midnight</div></section>
+    ${live?`<section class="tn" id="tonight">${tonightHtml(e)}</section>`:`<section class="gc hc"><div class="eyebrow">${esc(fmtShort(e.date))}</div><div class="cd" data-cd role="timer" aria-label="Countdown to midnight"></div><div class="cdcap">until midnight</div></section>`}
     ${e.banner?`<section class="bn"><span class="bn-ic">${IC.info}</span><span class="bn-t">${esc(e.banner)}</span></section>`:""}
-    ${rulesCard(lines(e.house_rules))}
-    <section class="lis" id="snacks">${this.snackCard()}</section>
+    <section class="lis" id="todo">${this.todoCard()}</section>
     <section class="gc">
       <div class="pg-h"><div><div class="cap">Pregame</div><div class="big">${esc(pt||"TBD")}${pa?`<small>${esc(pa)}</small>`:""}</div></div><div class="pg-ic">${IC.home}</div></div>
       ${e.address?`<div class="addr">${esc(e.address)}</div>${e.address_notes?`<div class="addr2">${esc(e.address_notes)}</div>`:""}
       <div class="duo"><a class="b pri" href="${esc(mapsUrl(e.address))}" target="_blank" rel="noopener">${IC.nav}<span>Directions</span></a><button class="b sec" data-act="copy" data-v="${esc(e.address)}">${IC.copy}<span>Copy</span></button></div>`:`<div class="addr2">Address coming soon</div>`}
     </section>
+    <section class="lis" id="snacks">${this.snackCard()}</section>
     <section class="lis">
       <div class="lh"><span>Your RSVP</span><button class="lnk" data-act="edit">Edit</button></div>
       ${row("Pregame",st("pregame",m.pregame))}
@@ -1545,6 +1641,7 @@ const G={
       ${row("Overnight",st("overnight",m.overnight))}
     </section>
     ${g&&g.length?`<button class="gc who tap" data-act="guests"><div class="avs">${g.slice(0,4).map(x=>`<span>${esc(initials(x.name).slice(0,1))}</span>`).join("")}${g.length>4?`<span class="more">+${g.length-4}</span>`:""}</div><div class="who-t"><b>${going} coming</b><span>${g.length} ${g.length===1?"RSVP":"RSVPs"}</span></div>${IC.chev}</button>`:""}
+    ${lines(e.house_rules).length?coll("House rules",ul(lines(e.house_rules)),lines(e.house_rules).length):""}
     ${custom.map(s=>coll(s.title||"More info",`<p>${esc(s.body)}</p>`)).join("")}
     ${e.faq?coll("Good to know",`<p>${esc(e.faq)}</p>`):""}
     ${phone?`<a class="foot-l" href="sms:${esc(phone)}">${IC.msg}<span>Text ${esc(e.host_name||"Caden")}</span></a>`:""}
@@ -1554,7 +1651,7 @@ const G={
   v_plan(){
     const e=this.ev,s=(e.schedule||[]).filter(x=>x&&(x.time||x.what));
     const ts=[];let prev=null;s.forEach(x=>{const t=evTime(e.date,x.time,prev);ts.push(t);if(t)prev=t});
-    const ok=ts.filter(Boolean),now=Date.now();let cur=-1;
+    const ok=ts.filter(Boolean),now=NOW(e.date);let cur=-1;
     if(ok.length&&now>ok[0]-6*36e5&&now<ok[ok.length-1]+4*36e5)ts.forEach((t,i)=>{if(t&&t<=now)cur=i});
     return `<h1 class="lt">The night</h1>
     ${s.length?`<section class="gc tl">${s.map((x,i)=>{const [a,b]=splitT(x.time);const c=cur<0?"":i<cur?"done":i===cur?"now":"";
