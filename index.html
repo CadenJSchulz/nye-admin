@@ -767,6 +767,54 @@ tbody tr:last-child td{border-bottom:0}
 .fp.big{position:fixed;inset:0;z-index:200;margin:0;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px)}
 .fp.big .fp-stage{flex:1;height:auto;min-height:0;touch-action:none}
 .fp.big .fp-lbs span{font-size:12px}
+
+/* claim your spot */
+.fp-pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 3px;border:2px solid #fff;border-radius:999px;background:#2F9E6A;color:#fff;box-shadow:0 4px 12px rgba(17,32,51,.28);cursor:pointer;font:700 10.5px var(--sans)}
+.pin::before{content:"";position:absolute;inset:-6px;border-radius:inherit}
+.pin b{display:grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:rgba(255,255,255,.24);font:700 10px var(--sans)}
+.pin b+b{margin-left:2px}.pin b svg,.pin em svg{width:13px;height:13px}
+.pin em{display:grid;place-items:center;min-width:22px;font:700 19px/1 var(--sans);font-style:normal}
+.pin.full{background:#7A889E}.pin.off{background:#9AA7BB;opacity:.85}.pin.mine{background:var(--royal);opacity:1}
+.pin.sel{background:var(--navy);z-index:2}.pin.sel.mine{background:var(--royal)}
+.pin::after{content:"";position:absolute;inset:-5px;border-radius:inherit;border:2px solid var(--royal);opacity:0;pointer-events:none}
+.pin.sel::after,.pin.mine::after{animation:fpRing 1.8s var(--ease) infinite}
+.pin.pop>*{animation:fpPop .45s var(--spring) backwards;animation-delay:calc(var(--i) * 70ms + .25s)}
+.pin.won::after{animation:fpRing .55s var(--ease) 2}
+.pin.won>*{animation:fpPop .6s var(--spring)}
+@keyframes fpRing{0%{opacity:.8;transform:scale(.85)}100%{opacity:0;transform:scale(1.7)}}
+@keyframes fpPop{from{opacity:0;transform:scale(.2)}}
+@keyframes fpIn{from{opacity:0;transform:translateY(12px)}}
+.fp-seg button sup{display:inline-block;margin-left:6px;min-width:18px;padding:0 5px;border-radius:999px;background:rgba(91,141,239,.18);font:700 10.5px/18px var(--sans);vertical-align:middle;position:static}
+.fp-seg button.on sup{background:rgba(255,255,255,.2)}
+.fp-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;position:relative;flex:none}
+.fp-chips::-webkit-scrollbar{display:none}
+.fp-chip{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 13px;min-width:108px;border:1.5px solid var(--border);border-radius:16px;background:var(--white);color:var(--t1);font:700 13px var(--sans);cursor:pointer;text-align:left;transition:border-color .25s,background .25s,transform .22s var(--spring)}
+.fp-chip:active{transform:scale(.96)}
+.fp-chip small{font:600 11.5px var(--alt);color:var(--green-ink)}
+.fp-chip.full small{color:var(--t3)}.fp-chip.mine small{color:var(--royal-ink)}
+.fp-chip i{align-self:stretch;height:3px;border-radius:3px;background:var(--tint3);overflow:hidden}
+.fp-chip u{display:block;height:100%;background:var(--royal);transition:width .5s var(--ease)}
+.fp-chip.on{border-color:var(--royal);background:var(--tint)}
+.fp-panel{flex:none;border-radius:18px;background:var(--tint);padding:14px;display:flex;flex-direction:column;gap:12px}
+.fp-panel.in{animation:fpIn .38s var(--ease)}
+.fp-hint{margin:0;text-align:center;font:600 13.5px var(--alt);color:var(--t2)}
+.fp-ph{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fp-ph b{display:block;font:700 17px var(--sans)}.fp-ph small{font:600 12.5px var(--alt);color:var(--t3)}
+.fp-whos{display:flex;flex-wrap:wrap;gap:6px}
+.fp-who{display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 4px;border-radius:999px;background:var(--white);font:600 12.5px var(--alt);animation:fpPop .4s var(--spring)}
+.fp-who i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--tint3);font:700 10px var(--sans);font-style:normal}
+.fp-who i svg{width:13px;height:13px}.fp-who.me i{background:var(--royal);color:#fff}
+.fp-foot i.me{background:var(--royal)}
+.fp-ask{display:flex;flex-direction:column;gap:10px;text-align:center}.fp-ask .sub2{margin:0 0 6px}
+#spotCard.flash{animation:fpFlash .9s var(--ease)}
+@keyframes fpFlash{30%{background:var(--tint3)}}
+.fp.big .fp-stage{min-height:200px}
+.fp-row{width:100%;background:none;border:0;border-bottom:1px solid var(--sep);color:inherit;font:inherit;cursor:pointer;text-align:left}
+@media (prefers-reduced-motion:reduce){.pin::after,.pin>*,.fp-who,.fp-panel.in,#spotCard.flash{animation:none!important}}
+.fp-foot{gap:10px;font-size:12px}.fp-foot span,.fp-foot .lnk{white-space:nowrap}
+.fp-ph>div{min-width:0}.fp-ph small{display:block;margin:2px 0 0;padding:0}
+body.admin .fp-panel select{width:100%}
 </style>
 </head>
 <body>
@@ -780,9 +828,11 @@ tbody tr:last-child td{border-bottom:0}
 /* ---------- 3D sleeping plan (Stay tab). Layout data comes from settings.floorplan, so it is only sent to RSVPed guests ---------- */
 const FP=(()=>{
   const COL={floor:"#CBEDD8",rug:"#B5E2C5",ok:"#58BD86",okd:"#43A872",no:"#EE9AA4",nod:"#D97A86",soft:"#DCC9A6",softd:"#C7B08A",
-    wall:"#E9F1FC",rim:"#33466B",wood:"#D3A56F",woodd:"#B98A55",dark:"#27344D",glass:"#BFDBFF",white:"#FFFFFF"};
+    wall:"#E9F1FC",pick:"#356DDB",pickf:"#9DBCF5",rim:"#33466B",wood:"#D3A56F",woodd:"#B98A55",dark:"#27344D",glass:"#BFDBFF",white:"#FFFFFF"};
   const rgb=c=>{const h=COL[c]||COL.wall;return[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255)};
   let cur=null;
+  const spots=data=>((data&&data.floors)||[]).flatMap(f=>(f.spots||[]).map(([id,name,kind,cap,x,z,w,d,h])=>({id,name,kind,cap,x,z,w,d,h,floor:f.id,floorName:f.name})));
+  const spot=(data,id)=>spots(data).find(s=>s.id===id)||null;
 
   /* geometry: items are [color,x,z,width,depth,height,lift]; quads are [color,side,p1,p2,p3,p4] */
   function geo(){const v=[];
@@ -807,15 +857,18 @@ const FP=(()=>{
       sides[s]={hi:hi.v,lo:lo.v}}
     return{base:base.v,sides}}
 
-  function mount(host,data,start){
+  /* opts: start (floor id), select (spot id), occ {spotId:[{n,me}]}, panel(spot|null,people,api) -> html, wire(el,spot,api), open(spot) -> bool */
+  function mount(host,data,opts={}){
     destroy();
     const floors=(data&&data.floors)||[];if(!host||!floors.length)return;
     host.innerHTML=`<div class="fp">
       <div class="fp-top"><div class="fp-seg" role="tablist">${floors.map(f=>`<button role="tab" data-f="${esc(f.id)}">${esc(f.name)}</button>`).join("")}</div>
       <button class="fp-ic" data-big aria-label="Full screen"><svg ${P}><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button></div>
-      <div class="fp-stage"><canvas aria-label="3D floor plan of sleeping areas. Drag to turn."></canvas><div class="fp-lbs" aria-hidden="true"></div></div>
-      <div class="fp-foot"><span><i class="ok"></i>Sleep here</span><span><i class="no"></i>No sleeping</span><button class="lnk" data-reset>Reset view</button></div></div>`;
-    const root=$(".fp",host),stage=$(".fp-stage",root),cv=$("canvas",root),lbs=$(".fp-lbs",root);
+      <div class="fp-stage"><canvas aria-label="3D floor plan of sleeping areas. Drag to turn."></canvas><div class="fp-lbs" aria-hidden="true"></div><div class="fp-pins"></div></div>
+      ${opts.panel?`<div class="fp-chips"></div><div class="fp-panel" aria-live="polite"></div>`:""}
+      <div class="fp-foot"><span><i class="ok"></i>${opts.panel?"Open":"Sleep here"}</span>${opts.panel?`<span><i class="me"></i>Picked</span>`:""}<span><i class="no"></i>No sleeping</span><button class="lnk" data-reset>Reset view</button></div></div>`;
+    const root=$(".fp",host),stage=$(".fp-stage",root),cv=$("canvas",root),lbs=$(".fp-lbs",root),pinBox=$(".fp-pins",root),chips=$(".fp-chips",root),panel=$(".fp-panel",root);
+    const all=opts.panel?spots(data):[];let occ=opts.occ||{},sel=null,pan=[0,0],tw=0,labels=[];
     let f,mesh,yaw,pitch,zoom,raf=0,big=false;
     let gl=null,prog,loc={},buf;
     try{gl=cv.getContext("webgl",{antialias:true,alpha:true})}catch(e){}
@@ -840,15 +893,18 @@ const FP=(()=>{
       raf=0;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
       const dpr=Math.min(2,window.devicePixelRatio||1);
       if(el.width!==Math.round(w*dpr)||el.height!==Math.round(h*dpr)){el.width=Math.round(w*dpr);el.height=Math.round(h*dpr)}
-      const top=Math.min(0,...(f.floors||[]).map(r=>r[1])),mid=[f.w/2,.3,(f.d+top)/2];
+      const top=Math.min(0,...(f.floors||[]).map(r=>r[1])),mid=[f.w/2+pan[0],.3,(f.d+top)/2+pan[1]];
       /* fit the room to the stage */
       let ax=0,y0=1e9,y1=-1e9;
-      for(const x of [-.2,f.w+.2])for(const y of [-.2,1.1])for(const z of [top-.2,f.d+.2]){const q=rot(x-mid[0],y-mid[1],z-mid[2]);ax=Math.max(ax,Math.abs(q[0]));y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+      for(const x of [-.2,f.w+.2])for(const y of [-.2,1.1])for(const z of [top-.2,f.d+.2]){const q=rot(x-f.w/2,y-.3,z-(f.d+top)/2);ax=Math.max(ax,Math.abs(q[0]));y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
       const s=Math.min((w-12)/(2*ax),(h-12)/(y1-y0))*zoom,sx=2*s/w,sy=2*s/h,oy=-(y0+y1)/2*sy;
       if(gl){
         const cols=[rot(1,0,0),rot(0,1,0),rot(0,0,1)];
         let verts=mesh.base;const nrm={n:[0,-1],s:[0,1],w:[-1,0],e:[1,0]};
         for(const k in mesh.sides){const near=rot(nrm[k][0],0,nrm[k][1])[2]>.12;verts=verts.concat(mesh.sides[k][near?"lo":"hi"])}
+        const m=all.find(a=>a.id===sel&&a.floor===f.id);
+        if(m){const g=geo(),t=.09,y=m.h+.015;g.box("pickf",m.x,m.z,m.w,m.d,.012,y);
+          [[m.x,m.z,m.w,t],[m.x,m.z+m.d-t,m.w,t],[m.x,m.z,t,m.d],[m.x+m.w-t,m.z,t,m.d]].forEach(r=>g.box("pick",...r,.07,y));verts=verts.concat(g.v)}
         gl.viewport(0,0,el.width,el.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
         gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);
         gl.uniformMatrix3fv(loc.R,false,new Float32Array(cols.flat()));gl.uniform3fv(loc.mid,mid);gl.uniform2f(loc.sc,sx,sy);gl.uniform2f(loc.off,0,oy);
@@ -862,23 +918,69 @@ const FP=(()=>{
         [...f.items].sort((a,b)=>(a[6]||0)+a[5]-(b[6]||0)-b[5]).forEach(i=>rect(i[0],i[1],i[2],i[3],i[4]));
       }
       /* labels, most important first; a label that would overlap is hidden */
-      const used=[];[...lbs.children].forEach((n,i)=>{const [,x,y,z]=f.labels[i],q=rot(x-mid[0],y-mid[1],z-mid[2]),
+      const used=[];
+      [...pinBox.children].forEach(n=>{const m=all.find(a=>a.id===n.dataset.s),q=rot(m.x+m.w/2-mid[0],m.h+.2-mid[1],m.z+m.d/2-mid[2]),
+        px=w/2+q[0]*s,py=h/2-(q[1]*s+oy*h/2),bw=n.offsetWidth,bh=n.offsetHeight;
+        n.style.transform=`translate(${Math.round(px-bw/2)}px,${Math.round(py-bh/2)}px)`;used.push([px-bw/2,py-bh/2,bw,bh])});
+      [...lbs.children].forEach((n,i)=>{const [,x,y,z]=labels[i],q=rot(x-mid[0],y-mid[1],z-mid[2]),
         px=w/2+q[0]*s,py=h/2-(q[1]*s+oy*h/2),bw=n.offsetWidth,bh=n.offsetHeight,
         L=Math.max(2,Math.min(w-bw-2,px-bw/2)),T=Math.max(2,Math.min(h-bh-2,py-bh/2));
         const hit=used.some(u=>L<u[0]+u[2]+3&&L+bw+3>u[0]&&T<u[1]+u[3]+2&&T+bh+2>u[1]);
         n.style.visibility=hit?"hidden":"visible";if(!hit){used.push([L,T,bw,bh]);n.style.transform=`translate(${Math.round(L)}px,${Math.round(T)}px)`}});
     }
     const paint=()=>{if(!raf)raf=requestAnimationFrame(draw)};
-    const reset=()=>{const tall=stage.clientHeight>stage.clientWidth*1.25;yaw=tall?-Math.PI/2:-.14;pitch=tall?1.05:.96;zoom=1;paint()};
-    function show(id){
-      f=floors.find(x=>x.id===id)||floors[0];mesh=build(f);
+    const home=()=>{const tall=stage.clientHeight>stage.clientWidth*1.25;return{yaw:tall?-Math.PI/2:-.14,pitch:tall?1.05:.96,zoom:1,x:0,z:0}};
+    function fly(to,ms=650){
+      cancelAnimationFrame(tw);const a={yaw,pitch,zoom,x:pan[0],z:pan[1]};
+      let dy=to.yaw-a.yaw;dy-=Math.round(dy/(2*Math.PI))*2*Math.PI;
+      const set=k=>{yaw=a.yaw+dy*k;pitch=a.pitch+(to.pitch-a.pitch)*k;zoom=a.zoom+(to.zoom-a.zoom)*k;pan=[a.x+(to.x-a.x)*k,a.z+(to.z-a.z)*k];paint()};
+      if(RM()||!ms){set(1);return}
+      const t0=performance.now();const step=now=>{const p=Math.min(1,Math.max(0,(now-t0)/ms));set(1-Math.pow(1-p,3));if(p<1)tw=requestAnimationFrame(step)};tw=requestAnimationFrame(step);
+    }
+    const reset=()=>{cancelAnimationFrame(tw);({yaw,pitch,zoom}=home());pan=[0,0];paint()};
+    const initials2=n=>n?initials(n):"";
+    function pins(pop){
+      const here=all.filter(a=>a.floor===f.id);
+      pinBox.innerHTML=here.map((a,i)=>{const p=occ[a.id]||[],left=Math.max(0,a.cap-p.length),mine=p.some(x=>x.me),can=!opts.open||opts.open(a);
+        return `<button class="pin ${mine?"mine":""} ${left?"":"full"} ${can?"":"off"} ${a.id===sel?"sel":""} ${pop?"pop":""}" style="--i:${i}" data-s="${esc(a.id)}" aria-label="${esc(a.name)}, ${left} of ${a.cap} open">${
+          p.slice(0,2).map(x=>`<b>${esc(initials2(x.n))||IC.user}</b>`).join("")}${p.length>2?`<b>+${p.length-2}</b>`:""}${left&&can&&!mine?`<em>+</em>`:p.length?"":`<em>${IC.x}</em>`}</button>`}).join("");
+      if(chips)chips.innerHTML=here.map(a=>{const n=(occ[a.id]||[]).length,mine=(occ[a.id]||[]).some(x=>x.me);
+        return `<button class="fp-chip ${a.id===sel?"on":""} ${mine?"mine":""} ${n>=a.cap?"full":""}" data-s="${esc(a.id)}"><span>${esc(a.name)}</span><small>${mine?"Yours":n>=a.cap?"Full":`${a.cap-n} open`}</small><i><u style="width:${Math.min(100,n/a.cap*100)}%"></u></i></button>`}).join("");
+      $$("[data-f]",root).forEach(b=>{const fl=all.filter(a=>a.floor===b.dataset.f);if(!fl.length)return;
+        const left=fl.reduce((t,a)=>t+Math.max(0,a.cap-(occ[a.id]||[]).length),0);let c=$("sup",b);if(!c){c=document.createElement("sup");b.appendChild(c)}c.textContent=left});
+      paint();
+    }
+    function info(anim){
+      if(!panel)return;const m=all.find(a=>a.id===sel)||null;
+      panel.innerHTML=opts.panel(m,m?occ[m.id]||[]:[],api);
+      if(anim&&!RM()){panel.classList.remove("in");void panel.offsetWidth;panel.classList.add("in")}
+      if(opts.wire)opts.wire(panel,m,api);
+    }
+    function pick(id,move=true){
+      const m=all.find(a=>a.id===id);if(!m)return;
+      if(m.floor!==f.id)show(m.floor,false);
+      sel=id;pins();info(true);
+      const c=chips&&$(`[data-s="${id}"]`,chips);if(c)chips.scrollTo({left:c.offsetLeft-chips.clientWidth/2+c.offsetWidth/2,behavior:RM()?"auto":"smooth"});
+      if(move){const h=home(),top=Math.min(0,...(f.floors||[]).map(r=>r[1]));
+        fly({yaw:h.yaw+(m.x+m.w/2>f.w/2?-.2:.2),pitch:1.05,zoom:1.3,x:(m.x+m.w/2-f.w/2)*.75,z:(m.z+m.d/2-(f.d+top)/2)*.75})}
+    }
+    const api={
+      update(next,focus){const before=JSON.stringify(occ);occ=next||{};if(focus){pick(focus)}else if(JSON.stringify(occ)!==before){pins();info(false)}},
+      pick,refresh(){pins();info(false)},
+      celebrate(id){const n=$(`.pin[data-s="${id}"]`,root);if(n&&!RM()){n.classList.add("won");setTimeout(()=>n.classList.remove("won"),1100)}}};
+    if(opts.panel){root.addEventListener("click",e=>{const b=e.target.closest(".pin,.fp-chip");if(b)pick(b.dataset.s)})}
+    function show(id,move=true){
+      f=floors.find(x=>x.id===id)||floors[0];mesh=build(f);sel=null;
       $$("[data-f]",root).forEach(b=>{const on=b.dataset.f===f.id;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
-      lbs.innerHTML=f.labels.map(l=>`<span class="${esc(l[4]||"")}">${esc(l[0])}</span>`).join("");reset();
+      labels=all.length?f.labels.filter(l=>l[4]!=="ok"):f.labels;
+      lbs.innerHTML=labels.map(l=>`<span class="${esc(l[4]||"")}">${esc(l[0])}</span>`).join("");
+      pins(true);info(true);
+      if(move){const h=home();reset();yaw=h.yaw-.9;pitch=1.45;zoom=.72;fly(h,900)}else reset();
     }
 
     /* drag to turn, pinch to zoom. Inline, vertical swipes still scroll the page */
     const pts=new Map();let pinch=0;
-    stage.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;try{stage.setPointerCapture(e.pointerId)}catch(_){}});
+    stage.addEventListener("pointerdown",e=>{if(e.target.closest(".pin"))return;cancelAnimationFrame(tw);pts.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;try{stage.setPointerCapture(e.pointerId)}catch(_){}});
     stage.addEventListener("pointermove",e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
       if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom=Math.max(.7,Math.min(3,zoom*d/pinch));pinch=d}
       else{yaw+=dx*.009;if(big||e.pointerType==="mouse")pitch=Math.max(.35,Math.min(1.5708,pitch+dy*.007))}
@@ -894,17 +996,23 @@ const FP=(()=>{
       ROOT.classList.toggle("lock",on);bigBtn.innerHTML=on?IC.x:openIc;bigBtn.setAttribute("aria-label",on?"Close":"Full screen");reset();
     }
     bigBtn.onclick=()=>setBig(!big);
-    $("[data-reset]",root).onclick=reset;
+    $("[data-reset]",root).onclick=()=>{sel=null;pins();info(true);fly(home())};
     $$("[data-f]",root).forEach(b=>b.onclick=()=>show(b.dataset.f));
-    const key=e=>{if(e.key==="Escape")setBig(false)};document.addEventListener("keydown",key);
+    const key=e=>{if(e.key==="Escape"&&!$("#sheets").children.length)setBig(false)};document.addEventListener("keydown",key);
     const ro=window.ResizeObserver?new ResizeObserver(paint):null;if(ro)ro.observe(stage);
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(paint);
-    cur=()=>{setBig(false);document.removeEventListener("keydown",key);if(ro)ro.disconnect();cancelAnimationFrame(raf);
+    cur=()=>{cancelAnimationFrame(tw);if(io)io.disconnect();setBig(false);document.removeEventListener("keydown",key);if(ro)ro.disconnect();cancelAnimationFrame(raf);
       if(gl){const x=gl.getExtension("WEBGL_lose_context");if(x)x.loseContext()}root.remove()};
-    show(start);
+    show(opts.select?(spot(data,opts.select)||{}).floor:opts.start,false);
+    /* sweep in the first time the plan scrolls into view */
+    let io=null;
+    const enter=()=>{if(opts.select){pick(opts.select);return}const h=home();yaw=h.yaw-1.1;pitch=1.5;zoom=.65;fly(h,1200)};
+    if(window.IntersectionObserver&&!RM()){io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();enter()}},{threshold:.5});io.observe(stage)}
+    else if(opts.select)pick(opts.select);
+    return api;
   }
   function destroy(){if(cur){const c=cur;cur=null;c()}}
-  return{mount,destroy};
+  return{mount,destroy,spots,spot};
 })();
 const SB_URL="https://bsadcnnhdkkablioqgtt.supabase.co";
 const SB_KEY="sb_publishable_WMnbEOgxbRa1nFiJbfs3iQ_vogNnIoh";
@@ -1124,7 +1232,14 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>placePill(
 
 /* ---------------- RSVP form (host dashboard) ---------------- */
 const seg=(name,opts,val)=>`<div class="seg ${opts.length===2?"two":""}" role="radiogroup">${opts.map(([v,l])=>`<label><input type="radio" name="${name}" value="${v}" ${val===v?"checked":""}><span>${l}</span></label>`).join("")}</div>`;
-function rsvpForm(f,{admin=false}={}){
+function spotSelect(f,plan){
+  const cur=f.spot_id?"spot:"+f.spot_id:f.sleep_spot||"",all=FP.spots(plan);
+  const o=(v,l)=>`<option value="${esc(v)}" ${cur===v?"selected":""}>${esc(l)}</option>`;
+  return `<label class="l" for="f_spot">Sleeping spot</label><select id="f_spot" name="spot_pick">${o("","Not assigned (guest picks)")}
+    ${[["third_floor","Third floor"],["basement","Basement"]].map(([id,n])=>`<optgroup label="${n}">${o(id,n+", guest picks the spot")}${all.filter(s=>s.floor===id).map(s=>o("spot:"+s.id,s.name)).join("")}</optgroup>`).join("")}${o("other","Other (type where)")}</select>
+    <div data-when="other"><label class="l" for="f_note">Where?</label><input id="f_note" name="spot_note" maxlength="60" value="${esc(f.spot_note)}" placeholder="Guest room, den"></div>`;
+}
+function rsvpForm(f,{admin=false,plan=null}={}){
   f=f||{};
   return `<form class="rsvp" novalidate>
     ${admin?`<label class="l" for="f_email">Email</label><input id="f_email" name="email" type="email" value="${esc(f.email)}">`:""}
@@ -1151,7 +1266,7 @@ function rsvpForm(f,{admin=false}={}){
         </div>
       </div>
     </div>
-    ${admin?`<label class="l" for="f_spot">Sleeping spot</label><select id="f_spot" name="sleep_spot">${Object.entries(L.spot).map(([v,l])=>`<option value="${v}" ${f.sleep_spot===v?"selected":""}>${l}</option>`).join("")}</select>`:""}
+    ${admin?spotSelect(f,plan):""}
     <div class="err" data-err></div>
   </form>`;
 }
@@ -1159,7 +1274,8 @@ function wireForm(form){
   const sync=()=>{const v=readForm(form,true);
     $$("[data-when=crawl]",form).forEach(e=>e.classList.toggle("hide",!v.ticket||v.ticket==="not_going"));
     $$("[data-when=overnight]",form).forEach(e=>e.classList.toggle("hide",!(v.overnight==="yes"||v.overnight==="maybe")));
-    $$("[data-when=car]",form).forEach(e=>e.classList.toggle("hide",!v.bringing_car));};
+    $$("[data-when=car]",form).forEach(e=>e.classList.toggle("hide",!v.bringing_car));
+    $$("[data-when=other]",form).forEach(e=>e.classList.toggle("hide",v.sleep_spot!=="other"));};
   form.addEventListener("change",sync);sync();
 }
 function readForm(form){
@@ -1169,7 +1285,7 @@ function readForm(form){
     is_21:!!$("[name=is_21]",form)?.checked,air_mattress:r("air_mattress")==="true",bringing_car:r("bringing_car")==="true",
     car_make:t("car_make"),car_model:t("car_model"),car_color:t("car_color"),car_plate:t("car_plate").toUpperCase(),car_state:t("car_state")};
   if($("[name=email]",form))d.email=t("email").toLowerCase();
-  if($("[name=sleep_spot]",form))d.sleep_spot=t("sleep_spot");
+  if($("[name=spot_pick]",form)){const v=t("spot_pick"),id=v.startsWith("spot:")?v.slice(5):"";d.spot_id=id;d.sleep_spot=id?(id.startsWith("bs_")?"basement":"third_floor"):v;d.spot_note=v==="other"?t("spot_note"):""}
   if(d.overnight==="no"){d.bringing_car=false;d.air_mattress=false}
   return d;
 }
@@ -1273,7 +1389,7 @@ const G={
   async act(a,btn){
     if(a==="other"){this.step="email";this.swapAuth();return}
     if(a==="resend"){if(Date.now()<this.cooldown){toast("Wait a few seconds, then try again");return}this.cooldown=Date.now()+45000;await this.checkEmail(this.email,true);return}
-    if(a==="signout"){FP.destroy();try{await rpc("nye_sign_out",{p_session:this.session})}catch(e){}store("nye_session",null);this.session=null;this.me=null;this.step="email";this.tab="home";scrollTo(0,0);await this.start();return}
+    if(a==="signout"){FP.destroy();clearInterval(this._poll);this._occ=null;try{await rpc("nye_sign_out",{p_session:this.session})}catch(e){}store("nye_session",null);this.session=null;this.me=null;this.step="email";this.tab="home";scrollTo(0,0);await this.start();return}
     if(a==="copy"){copyBtn(btn,btn.dataset.v);return}
     if(a==="edit"){this.rsvp("edit");return}
     if(a==="edit-stay"){this.rsvp("edit","overnight");return}
@@ -1306,7 +1422,7 @@ const G={
     $$(".tabbar [data-tab]").forEach(b=>{const on=b.dataset.tab===this.tab;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
     placePill(!dir);
     this.bindView(v);startCountdowns(this.ev.date);onScroll();
-    if(this.tab==="stay")FP.mount($("#fpHost"),this.ev.floorplan,this.me.sleep_spot);
+    clearInterval(this._poll);if(this.tab==="stay")this.stayLive();
     reveal([...v.children].flatMap(c=>c.id==="segv"?[...c.children]:[c]));
   },
   bindView(root){
@@ -1413,17 +1529,77 @@ const G={
     ${bars.length?coll("The bars",`<div class="chips2">${bars.map(b=>`<span>${esc(b)}</span>`).join("")}</div>${changes?`<p class="fn pad">Bars are subject to change.</p>`:""}`,bars.length):""}`;
   },
 
+  /* ---------- claim your spot ---------- */
+  lockKind(){const m=this.me;if(m.overnight==="no")return"out";if(m.sleep_spot==="other")return"other";if(m.spot_by==="host"&&m.spot_id)return"set";if(m.spot_by==="floor"&&m.sleep_spot)return"floor";return"free"},
+  spotCard(){
+    const e=this.ev,m=this.me,k=this.lockKind(),s=FP.spot(e.floorplan,m.spot_id);
+    const cap=m.overnight==="maybe"?"Maybe staying":"Your spot";
+    const big=k==="other"?(m.spot_note||"Somewhere else"):s?s.name:m.sleep_spot?L.spot[m.sleep_spot]:"Not claimed yet";
+    const sub=k==="other"||k==="set"?`${s?s.floorName+". ":""}Set by ${e.host_name||"Caden"}.`:k==="floor"?(s?`${s.floorName}.`:`${e.host_name||"Caden"} put you here. Pick your spot below.`):s?s.floorName+".":FP.spots(e.floorplan).length?"Tap a spot below to claim it.":e.overnight_info||"";
+    return `<div class="cap">${cap}</div><div class="big2">${esc(big)}</div>${sub?`<p class="sub2">${esc(sub)}</p>`:""}`;
+  },
+  stayLive(){
+    const e=this.ev,host=$("#fpHost");if(!host)return;
+    const k=this.lockKind(),mine=()=>this.me.spot_id;
+    const who=p=>p.map(x=>`<span class="fp-who ${x.me?"me":""}"><i>${x.n?esc(initials(x.n)):IC.user}</i>${x.me?"You":esc(x.n||"Taken")}</span>`).join("");
+    const kinds={bed:"Bed",couch:"Couch",air:"Air mattress"};
+    const panel=(s,p)=>{
+      if(!s)return `<p class="fp-hint">${k==="out"?"RSVP to stay over to claim a spot.":k==="set"?`${esc(e.host_name||"Caden")} picked your spot.`:mine()?"Tap another spot to switch.":"Tap a plus to see a spot."}</p>`;
+      const left=s.cap-p.length,isMine=mine()===s.id,wrong=k==="floor"&&s.floor!==this.me.sleep_spot;
+      const btn=k==="out"?`<button class="b sec full" data-c="rsvp">Update RSVP</button>`:k==="set"?"":wrong?`<button class="b sec full" disabled>You're on the other floor</button>`
+        :isMine?`<button class="b sec full" data-c="release">Release my spot</button>`:left<=0?`<button class="b sec full" disabled>Full</button>`
+        :`<button class="b pri full" data-c="claim">${mine()?"Switch to this spot":"Claim this spot"}</button>`;
+      return `<div class="fp-ph"><div><b>${esc(s.name)}</b><small>${kinds[s.kind]||""} · ${esc(s.floorName)}</small></div><span class="bd ${isMine?"acc":left>0?"ok":""}">${isMine?"Yours":left>0?`${left} of ${s.cap} open`:"Full"}</span></div>
+        ${p.length?`<div class="fp-whos">${who(p)}</div>`:""}${btn}`;
+    };
+    const wire=(el,s,api)=>{$$("[data-c]",el).forEach(b=>b.onclick=()=>{
+      const c=b.dataset.c;
+      if(c==="rsvp"){this.rsvp("edit","overnight");return}
+      if(c==="release"){this.claim(null,false,b,api);return}
+      if(s.kind==="air"&&!this.me.air_mattress){
+        const sh=sheet(`<div class="shc fp-ask"><h3>Bringing an air mattress?</h3><p class="sub2">${esc(s.name)} is floor space.</p><button class="b pri full" data-y>Yes, claim it</button><button class="b sec full" data-shx>Not now</button></div>`);
+        $("[data-y]",sh.sh).onclick=()=>{sh.close();this.claim(s.id,true,b,api)};return}
+      this.claim(s.id,false,b,api);
+    })};
+    if(k==="other"){return}
+    const api=FP.mount(host,e.floorplan,{start:this.me.sleep_spot,select:this.me.spot_id||null,occ:this._occ||{},panel,wire,
+      open:s=>k!=="out"&&k!=="set"&&!(k==="floor"&&s.floor!==this.me.sleep_spot)});
+    this._fp=api;
+    const sync=async()=>{if(document.hidden||this.tab!=="stay"||!this.me||this._claiming)return;
+      try{const r=await rpc("nye_spots",{p_session:this.session});if(this.tab!=="stay"||this._fp!==api||this._claiming)return;this.apply(r,api)}catch(_){}};
+    sync();this._poll=setInterval(sync,8000);
+  },
+  apply(r,api){
+    const before=this.lockKind()+"|"+(this.me.sleep_spot||"")+"|"+(this.me.spot_id||"")+"|"+(this.me.spot_note||"");
+    this.me=r.me;this._occ=r.spots||{};
+    const after=this.lockKind()+"|"+(this.me.sleep_spot||"")+"|"+(this.me.spot_id||"")+"|"+(this.me.spot_note||"");
+    const card=$("#spotCard");
+    if(before!==after&&card){card.innerHTML=this.spotCard();if(!RM()){card.classList.remove("flash");void card.offsetWidth;card.classList.add("flash")}}
+    /* a change in what the guest may do needs a fresh view */
+    if(before.split("|")[0]!==after.split("|")[0]&&!(before.startsWith("free")&&after.startsWith("free"))){this.view(0);return}
+    if(api){api.update(this._occ);if(before!==after)api.refresh()}
+  },
+  async claim(id,air,btn,api){
+    if(this._claiming)return;this._claiming=true;busy(btn,true);
+    try{const r=await rpc("nye_claim_spot",{p_session:this.session,p_spot:id,p_air:air});this.apply(r,api);api.refresh();
+      if(id){api.celebrate(id);toast("Spot claimed");if(navigator.vibrate&&navigator.userActivation?.hasBeenActive!==false)navigator.vibrate(12)}else toast("Spot released");
+      if(air)this.view(0)}
+    catch(e){toast(e.message);try{this.apply(await rpc("nye_spots",{p_session:this.session}),api);api.refresh()}catch(_){}}
+    finally{this._claiming=false}
+  },
+
   v_stay(){
     const e=this.ev,m=this.me,staying=m.overnight==="yes"||m.overnight==="maybe";
     const items=lines(e.bring_list),pk=this.packed();
     const car=[m.car_color,m.car_make,m.car_model].filter(Boolean).join(" ");
     return `<h1 class="lt">Overnight</h1>
-    ${staying?`<section class="gc"><div class="cap">${m.overnight==="maybe"?"Maybe staying":"Your spot"}</div><div class="big2">${esc(m.sleep_spot?L.spot[m.sleep_spot]:"Not assigned yet")}</div>${!m.sleep_spot&&e.overnight_info?`<p class="sub2">${esc(e.overnight_info)}</p>`:""}</section>
+    ${staying?`<section class="gc" id="spotCard">${this.spotCard()}</section>
+      ${e.floorplan&&this.lockKind()!=="other"?`<section class="gc fpc"><div class="cap">Claim your spot</div><div id="fpHost"></div></section>`:""}
       <section class="lis">${row("Air mattress",`<span class="v">${m.air_mattress?"Bringing one":"Not bringing"}</span>`)}
       ${m.bringing_car?`<button class="li tap" data-act="edit-car"><span class="k">Car</span><span class="v">${esc(car)}<br><span class="mono">${esc(m.car_plate)}</span></span>${IC.chev}</button>`:`<button class="li tap" data-act="edit-car"><span class="k">Car</span><span class="v">None</span>${IC.chev}</button>`}</section>
       ${e.parking_info&&!m.bringing_car?`<section class="callout">${IC.car}<span>${esc(e.parking_info)}</span></section>`:""}`
     :`<section class="gc empty-g"><div class="eg-ic">${IC.moon}</div><b>Not staying over</b><span>Changed your mind?</span><button class="b sec sm" data-act="edit-stay">Update RSVP</button></section>`}
-    ${e.floorplan?`<section class="gc fpc"><div class="cap">Where you can sleep</div><div id="fpHost"></div></section>`:""}
+    ${!staying&&e.floorplan?`<section class="gc fpc"><div class="cap">Where you can sleep</div><div id="fpHost"></div></section>`:""}
     ${items.length?`<section class="lis"><div class="lh"><span>Bring</span><span class="lh-r" id="pkc">${items.filter(x=>pk.has(x)).length} of ${items.length}</span></div>${items.map(x=>`<div class="li ckr ${pk.has(x)?"on":""}" data-k="${esc(x)}" role="checkbox" aria-checked="${pk.has(x)}" tabindex="0"><span class="ckb">${IC.check}</span><span class="ckt">${esc(x)}</span></div>`).join("")}</section>`:""}
     <button class="gc link-c tap" data-go="home"><span>${IC.shield}</span><div><b>House rules</b><small>On the Home tab</small></div>${IC.chev}</button>`;
   },
@@ -1572,8 +1748,8 @@ const A={
         this.session=r.session;store("nye_admin",r.session);await this.load();this.render()}catch(err){$("#le").textContent=err.message;b.disabled=false}};
   },
   render(){
-    document.title="Host dashboard";
-    const tabs=[["overview","Overview"],["guests",`Guests (${this.data.guests.length})`],["cars","Cars"],["details","Event details"],["email","Email guests"],["setup","Email setup"],["account","Account"]];
+    document.title="Host dashboard";FP.destroy();
+    const tabs=[["overview","Overview"],["guests",`Guests (${this.data.guests.length})`],["sleeping","Sleeping"],["cars","Cars"],["details","Event details"],["email","Email guests"],["setup","Email setup"],["account","Account"]];
     $("#app").innerHTML=`<header class="top wide"><div class="in"><a class="mark" href="#admin">NYE <b>Host</b></a><div class="row"><button class="btn ghost sm" data-a="refresh">Refresh</button><a class="btn ghost sm" href="${GUEST_URL}" target="_blank" rel="noopener">Guest page</a></div></div></header>
     <main class="wrap wide">
       ${this.data.mail.configured?"":`<div class="banner" style="margin-top:18px">Email is not connected yet, so returning guests cannot get login codes and nobody gets emails. Finish <button class="link" data-tab="setup">Email setup</button> before you send the link.</div>`}
@@ -1618,7 +1794,7 @@ const A={
       <section class="card"><h3 class="h3">Still need a ticket (${need.length})</h3><p style="margin:10px 0 0">${names(need)}</p>${need.length?`<button class="btn ghost sm" style="margin-top:12px" data-a="nudge">Email everyone a reminder</button>`:""}</section>
       <section class="card"><h3 class="h3">Sleeping arrangements</h3>
         <dl class="kv" style="margin-top:12px"><dt>Basement</dt><dd>${names(stay.filter(x=>x.sleep_spot==="basement"))}</dd><dt>Third floor</dt><dd>${names(stay.filter(x=>x.sleep_spot==="third_floor"))}</dd>${stay.some(x=>x.sleep_spot==="other")?`<dt>Other</dt><dd>${names(stay.filter(x=>x.sleep_spot==="other"))}</dd>`:""}<dt>Not assigned</dt><dd>${names(stay.filter(x=>!x.sleep_spot))}</dd><dt>Maybe staying</dt><dd>${names(g.filter(x=>x.overnight==="maybe"))}</dd></dl>
-        <p class="small dim" style="margin:12px 0 0">Assign spots from the Guests tab.</p></section>
+        <button class="btn ghost sm" style="margin-top:12px" data-tab="sleeping">Open sleeping map</button></section>
       <section class="card"><h3 class="h3">Recent activity</h3>
         ${recent.length?recent.map(x=>`<div class="gr"><span>${esc(x.name)}</span><span class="dim small">${ago(x.updated_at)}</span></div>`).join(""):`<div class="empty" style="margin-top:12px">No RSVPs yet.</div>`}</section>
     </div>`;
@@ -1640,6 +1816,29 @@ const A={
       <div class="scroll" style="margin-top:8px"><table><thead><tr>${cols.map(([k,l])=>`<th data-s="${k}">${l}${this.sort.k===k?(this.sort.d>0?" ↑":" ↓"):""}</th>`).join("")}</tr></thead><tbody id="gb"></tbody></table></div>
       <p class="small dim" id="gc" style="margin:12px 0 0"></p></section>`;
   },
+  spotName(x){const s=FP.spot(this.data.settings.floorplan,x.spot_id);return s?`${s.floorName}: ${s.name}`:x.sleep_spot==="other"&&x.spot_note?x.spot_note:L.spot[x.sleep_spot||""]},
+  occupancy(){const o={};this.data.guests.forEach(x=>{if(x.spot_id&&x.overnight!=="no")(o[x.spot_id]=o[x.spot_id]||[]).push({n:x.name,id:x.id,by:x.spot_by})});return o},
+  t_sleeping(){
+    const stay=this.data.guests.filter(x=>x.overnight!=="no"),all=FP.spots(this.data.settings.floorplan),cap=all.reduce((t,s)=>t+s.cap,0);
+    const placed=stay.filter(x=>x.spot_id||x.sleep_spot==="other");
+    return `<div class="stats"><div class="stat"><b>${stay.length}</b><span>Staying or maybe</span></div><div class="stat"><b>${placed.length}</b><span>Have a spot</span></div><div class="stat"><b>${cap-stay.filter(x=>x.spot_id).length}</b><span>Open places of ${cap}</span></div></div>
+    <div class="cols" style="margin-top:16px"><section class="card"><h3 class="h3">Map</h3><div id="fpHost"></div></section>
+    <section class="card"><h3 class="h3">Everyone staying</h3>${stay.length?stay.map(x=>`<button class="gr fp-row" data-g="${x.id}"><span>${esc(x.name)}${x.overnight==="maybe"?` <span class="dim small">maybe</span>`:""}</span><span class="small ${x.spot_id||x.sleep_spot?"":"dim"}">${esc(this.spotName(x))}</span></button>`).join(""):`<div class="empty" style="margin-top:12px">Nobody yet.</div>`}</section></div>`;
+  },
+  async place(id,data,msg){try{const x=this.data.guests.find(g=>g.id===id);const r=await rpc("nye_admin_update_guest",{p_session:this.session,p_id:id,p_data:data});Object.assign(x,r);this._sel=data.spot_id||this._last;this.render();toast(msg)}catch(e){this.fail(e)}},
+  b_sleeping(){
+    $$("[data-g]").forEach(b=>b.onclick=()=>this.openGuest(b.dataset.g));
+    const free=()=>this.data.guests.filter(x=>x.overnight!=="no");
+    FP.mount($("#fpHost"),this.data.settings.floorplan,{select:this._sel||null,occ:this.occupancy(),
+      panel:(s,p)=>!s?`<p class="fp-hint">Tap a spot to place people.</p>`:`<div class="fp-ph"><div><b>${esc(s.name)}</b><small>${esc(s.floorName)}</small></div><span class="bd ${p.length<s.cap?"ok":""}">${p.length} of ${s.cap}</span></div>
+        ${p.map(x=>`<div class="gr"><span>${esc(x.n)} <span class="dim small">${x.by==="host"?"set by you":"claimed"}</span></span><button class="btn ghost sm" data-rm="${x.id}">Remove</button></div>`).join("")}
+        ${p.length<s.cap?`<select data-add aria-label="Place a guest here"><option value="">Place a guest here</option>${free().filter(x=>x.spot_id!==s.id).map(x=>`<option value="${x.id}">${esc(x.name)} (${esc(this.spotName(x))})</option>`).join("")}</select>`:""}`,
+      wire:(el,s)=>{if(!s)return;this._last=s.id;
+        $$("[data-rm]",el).forEach(b=>b.onclick=()=>this.place(b.dataset.rm,{sleep_spot:"",spot_id:"",spot_note:""},"Removed from spot"));
+        const a=$("[data-add]",el);if(a)a.onchange=()=>{if(a.value)this.place(a.value,{sleep_spot:s.floor,spot_id:s.id,spot_note:""},"Placed")}}});
+    this._sel=null;
+  },
+
   rows(){
     const q=this.q.toLowerCase(),f=this.filter;
     const r=this.data.guests.filter(x=>{
@@ -1650,7 +1849,7 @@ const A={
   },
   b_guests(){
     const draw=()=>{const r=this.rows();
-      $("#gb").innerHTML=r.map(x=>`<tr data-id="${x.id}" tabindex="0"><td><b>${esc(x.name)}</b></td><td class="muted">${esc(x.email)}</td><td>${pill("pregame",x.pregame)}</td><td>${pill("ticket",x.ticket)}</td><td>${pill("overnight",x.overnight)}</td><td>${x.overnight==="no"?'<span class="dim">-</span>':esc(L.spot[x.sleep_spot])}</td><td>${x.devices}</td><td class="dim">${ago(x.last_seen)}</td></tr>`).join("")||`<tr><td colspan="8" class="muted">No guests match.</td></tr>`;
+      $("#gb").innerHTML=r.map(x=>`<tr data-id="${x.id}" tabindex="0"><td><b>${esc(x.name)}</b></td><td class="muted">${esc(x.email)}</td><td>${pill("pregame",x.pregame)}</td><td>${pill("ticket",x.ticket)}</td><td>${pill("overnight",x.overnight)}</td><td>${x.overnight==="no"?'<span class="dim">-</span>':esc(this.spotName(x))}</td><td>${x.devices}</td><td class="dim">${ago(x.last_seen)}</td></tr>`).join("")||`<tr><td colspan="8" class="muted">No guests match.</td></tr>`;
       $("#gc").textContent=`Showing ${r.length} of ${this.data.guests.length}. Select a guest to edit, assign a sleeping spot, or remove them.`;
       $$("#gb tr[data-id]").forEach(tr=>{tr.onclick=()=>this.openGuest(tr.dataset.id);tr.onkeydown=e=>{if(e.key==="Enter")this.openGuest(tr.dataset.id)}});};
     draw();
@@ -1659,14 +1858,14 @@ const A={
     $$("th[data-s]").forEach(th=>th.onclick=()=>{const k=th.dataset.s;this.sort=this.sort.k===k?{k,d:-this.sort.d}:{k,d:1};this.render()});
     $("[data-a=names]").onclick=()=>copy(this.rows().map(x=>x.name).join("\n"),"Names copied");
     $("[data-a=emails]").onclick=()=>copy(this.rows().map(x=>x.email).join(", "),"Emails copied");
-    $("[data-a=csv]").onclick=()=>this.csv(this.rows(),["name","email","phone","pregame","ticket","overnight","is_21","sleep_spot","air_mattress","bringing_car","car_make","car_model","car_color","car_plate","car_state","created_at","updated_at"],"nye-guests.csv");
+    $("[data-a=csv]").onclick=()=>this.csv(this.rows(),["name","email","phone","pregame","ticket","overnight","is_21","sleep_spot","spot_id","spot_note","air_mattress","bringing_car","car_make","car_model","car_color","car_plate","car_state","created_at","updated_at"],"nye-guests.csv");
   },
   csv(rows,cols,file){const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const csv=[cols.join(","),...rows.map(r=>cols.map(c=>q(r[c])).join(","))].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=file;document.body.appendChild(a);a.click();a.remove()},
   openGuest(id){
     const x=this.data.guests.find(g=>g.id===id);if(!x)return;
     const d=drawer(`<div class="between"><h3>${esc(x.name)}</h3><button class="btn ghost sm" data-close>Close</button></div>
       <p class="small muted" style="margin:6px 0 0">RSVPed ${new Date(x.created_at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})} · Updated ${ago(x.updated_at)}</p>
-      ${rsvpForm(x,{admin:true})}
+      ${rsvpForm(x,{admin:true,plan:this.data.settings.floorplan})}
       <button class="btn block" style="margin-top:18px" id="gs">Save changes</button>
       <div class="l" style="margin-top:28px">Devices (${x.devices})</div>
       ${x.device_list.length?x.device_list.map(v=>`<div class="gr"><span>${esc(v.label||"Device")}</span><span class="dim small">Active ${ago(v.last_seen)}</span></div>`).join(""):`<div class="empty">Not logged in on any device.</div>`}
