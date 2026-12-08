@@ -815,6 +815,19 @@ tbody tr:last-child td{border-bottom:0}
 .fp-foot{gap:10px;font-size:12px}.fp-foot span,.fp-foot .lnk{white-space:nowrap}
 .fp-ph>div{min-width:0}.fp-ph small{display:block;margin:2px 0 0;padding:0}
 body.admin .fp-panel select{width:100%}
+
+/* opening moment */
+.intro{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:radial-gradient(120% 80% at 50% 42%,#fff 0%,var(--bg) 55%,var(--tint3) 100%);cursor:pointer}
+.intro svg{width:min(168px,44vw);overflow:visible}
+.in-o path{fill:none;stroke:#2F66D0;stroke-width:1.4;stroke-linejoin:round;stroke-dasharray:1 1;animation:inDraw .8s var(--ease) both}
+.in-o path+path{animation-delay:.1s}
+.in-f path{fill:#2F66D0;animation:inFill .45s ease .6s both}
+.intro.out{opacity:0;pointer-events:none;transition:opacity .45s ease .08s}
+.intro.out svg{transform:scale(1.35);transition:transform .55s var(--ease)}
+/* hold the page entrance until the reveal */
+.intro-on #app *,.intro-on #app *::before,.intro-on #app *::after{animation-play-state:paused!important}
+@keyframes inDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes inFill{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -1305,9 +1318,23 @@ function topoSvg(){
     paths.push(`<path style="--k:${i}" d="${d}"/>`)});
   return `<svg class="topo-l" viewBox="0 0 400 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${paths.join("")}</svg>`;
 }
+/* Opening moment: the mark draws itself, then the page is revealed. First visit only, ?intro replays it. */
+function intro(){
+  const replay=/[?&]intro/.test(location.search);
+  if((MQ&&MQ.matches)||(!replay&&(store("nye_intro")||store("nye_session")||location.hash)))return;
+  store("nye_intro","1");
+  const el=document.createElement("div"),root=document.documentElement,paths=VMARK.map(d=>`<path pathLength="1" d="${d}"/>`).join("");
+  el.className="intro";el.setAttribute("aria-hidden","true");
+  el.innerHTML=`<svg viewBox="0 0 128 128"><g class="in-f">${paths}</g><g class="in-o">${paths}</g></svg>`;
+  document.body.appendChild(el);root.classList.add("intro-on");
+  let done=false;
+  const leave=()=>{if(done)return;done=true;root.classList.remove("intro-on");el.classList.add("out");setTimeout(()=>el.remove(),600)};
+  el.onclick=leave;setTimeout(leave,1250);
+}
 const G={
   session:null,ev:null,me:null,tab:"home",seg:"there",step:"email",email:"",firstName:"",cooldown:0,
   async start(){
+    intro();
     const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){this._deep=h;history.replaceState(null,"",location.pathname+location.search)}
     this.session=store("nye_session");this.email=store("nye_email")||"";
     try{const r=await rpc("nye_event",{p_session:this.session});this.ev=r.event||{};this.me=r.me;
