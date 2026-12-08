@@ -830,18 +830,13 @@ body.admin .fp-panel select{width:100%}
 @keyframes inFill{from{opacity:0}to{opacity:1}}
 
 /* bring something */
-.snk{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
-.snk button{border:1.5px solid var(--sep);background:var(--soft);color:var(--t1);border-radius:999px;padding:10px 16px;font:600 14px var(--sans);cursor:pointer;transition:background .2s,border-color .2s,transform .3s var(--spring)}
-.snk button:active{transform:scale(.94)}
-.snk button.on{background:var(--tint);border-color:var(--blue)}
 .snv{text-align:right;overflow-wrap:anywhere;min-width:0;margin-left:auto}
 .snp{padding:4px 20px 8px}
 .snf{padding:10px 20px 16px;font:500 13px var(--sans);opacity:.65}
 #snacks .k{flex:none;white-space:nowrap}
-.snk button.tk:not(.on){opacity:.5}
-.snw{margin:-6px 0 12px;font:600 13px var(--sans);color:var(--blue)}
+.snw{margin:10px 0 0;font:600 13px var(--sans);color:var(--blue)}
 .snw:empty{display:none}
-.sntk{margin:0 0 4px;font:500 14px var(--sans)}
+.sntk{margin:14px 0 4px;font:500 14px var(--sans)}
 .sntk>span{display:block;margin-bottom:4px;font-size:13px;opacity:.65}
 .sntk div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--sep)}
 .sntk b{font-weight:600;min-width:0;overflow-wrap:anywhere}
@@ -1270,7 +1265,6 @@ function spotSelect(f,plan){
     ${[["third_floor","Third floor"],["basement","Basement"]].map(([id,n])=>`<optgroup label="${n}">${o(id,n+", guest picks the spot")}${all.filter(s=>s.floor===id).map(s=>o("spot:"+s.id,s.name)).join("")}</optgroup>`).join("")}${o("other","Other (type where)")}</select>
     <div data-when="other"><label class="l" for="f_note">Where?</label><input id="f_note" name="spot_note" maxlength="60" value="${esc(f.spot_note)}" placeholder="Guest room, den"></div>`;
 }
-const SNACKS=["Chips","Cookies","Dip","Candy","Pizza","Ice","Cups","Mixers"];
 function rsvpForm(f,{admin=false,plan=null}={}){
   f=f||{};
   return `<form class="rsvp" novalidate>
@@ -1303,7 +1297,7 @@ function rsvpForm(f,{admin=false,plan=null}={}){
     <div class="err" data-err></div>
   </form>`;
 }
-const snackField=v=>`<input class="field" id="r_snack" maxlength="40" autocapitalize="sentences" placeholder="Or type your own" aria-label="What you are bringing" value="${esc(v)}"><div class="snk">${SNACKS.map(x=>`<button type="button" class="${x===v?"on":""}">${x}</button>`).join("")}</div><p class="snw" aria-live="polite"></p><div class="sntk"></div>`;
+const snackField=v=>`<input class="field" id="r_snack" maxlength="40" autocapitalize="sentences" placeholder="ex. Chips, cookies, fruit, etc." aria-label="What you are bringing" value="${esc(v)}"><p class="snw" aria-live="polite"></p><div class="sntk"></div>`;
 const snackKey=v=>" "+String(v).toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/s\b/g,"")+" ";
 const sameSnack=(a,b)=>{const x=snackKey(a),y=snackKey(b);return x.trim()!==""&&y.trim()!==""&&(x.includes(y)||y.includes(x))};
 function wireSnack(root){
@@ -1311,10 +1305,9 @@ function wireSnack(root){
   let taken=[];
   const paint=()=>{
     const v=i.value.trim(),hit=taken.filter(x=>sameSnack(x.item,v)),who=hit.map(x=>x.n).filter(Boolean);
-    $$(".snk button",root).forEach(b=>{b.classList.toggle("on",b.textContent===v);b.classList.toggle("tk",taken.some(x=>sameSnack(x.item,b.textContent)))});
     $(".snw",root).textContent=!hit.length?"":who.length?`Already coming from ${who.join(", ")}.`:"Someone is already bringing this.";
   };
-  $$(".snk button",root).forEach(b=>b.onclick=()=>{i.value=b.textContent;paint();const er=$(".err",root);if(er)er.textContent=""});i.oninput=paint;
+  i.oninput=()=>{paint();const er=$(".err",root);if(er)er.textContent=""};
   rpc("nye_snacks",{p_session:G.session||null}).then(l=>{
     if(!Array.isArray(l))return;taken=l.filter(x=>!x.me);
     if(taken.length)$(".sntk",root).innerHTML=`<span>Already coming</span>${taken.map(x=>`<div><b>${esc(x.item)}</b>${x.n?`<i>${esc(x.n)}</i>`:""}</div>`).join("")}`;
@@ -1522,7 +1515,7 @@ const G={
       <div class="shc"><p class="qs">One thing to share, plus your own drinks.</p><form id="snf" novalidate>${snackField(this.me.snack||"")}<p class="err" role="alert"></p><button class="b pri full">Save</button></form></div>`);
     const f=$("#snf",s.sh);wireSnack(f);
     f.onsubmit=async ev=>{ev.preventDefault();const v=$("#r_snack",f).value.trim(),er=$(".err",f),b=$(".b.pri",f);
-      if(!v){er.textContent="Pick one or type your own.";shake(f);return}
+      if(!v){er.textContent="Type what you will bring.";shake(f);return}
       busy(b,true);
       try{this.me=await rpc("nye_update_me",{p_session:this.session,p_data:{snack:v}});s.close();this.paintSnacks();toast("Saved");this.loadSnacks()}
       catch(e){busy(b,false,"Save");er.textContent=e.message}};
@@ -1726,7 +1719,7 @@ const G={
         read:()=>{d.name=$("#r_name").value.trim();d.phone=$("#r_phone").value.trim()},err:()=>!d.name&&"Add your name.",miss:()=>!d.name,sum:()=>d.name},
       {id:"pregame",label:"Pregame",k:"pregame",q:`Pregame at ${e.pregame_time||((e.host_name||"Caden")+"'s house")}?`,qs:e.address?shortAddr(e.address):"",opts:[["yes","I'll be there"],["maybe","Maybe"],["no","Can't make it"]],sum:()=>L.pregame[d.pregame]},
       {id:"snack",label:"Bringing",form:true,show:()=>d.pregame!=="no",q:"What will you bring?",qs:"Everyone brings their own drinks and one thing to share.",
-        html:()=>snackField(d.snack),read:()=>{d.snack=$("#r_snack").value.trim()},err:()=>!d.snack&&"Pick one or type your own.",miss:()=>!d.snack,sum:()=>d.snack},
+        html:()=>snackField(d.snack),read:()=>{d.snack=$("#r_snack").value.trim()},err:()=>!d.snack&&"Type what you will bring.",miss:()=>!d.snack,sum:()=>d.snack},
       {id:"ticket",label:"Crawl ticket",k:"ticket",q:"Bar crawl ticket?",qs:e.promo_code?`Code ${e.promo_code} gets you a discount.`:"",opts:[["yes","Bought it"],["no","Not yet"],["not_going","Not going"]],sum:()=>L.ticket[d.ticket]},
       {id:"age",label:"21+",k:"is_21",show:()=>d.ticket&&d.ticket!=="not_going",q:"21 or older?",qs:"Every bar checks ID.",opts:[[true,"Yes, I'll bring my ID"]],miss:()=>!d.is_21,err:()=>!d.is_21&&"The bar crawl is 21+ only.",hide:true},
       {id:"overnight",label:"Overnight",k:"overnight",q:"Staying the night?",qs:"Basement or third floor. Bring your own bedding.",opts:[["yes","Yes"],["maybe","Maybe"],["no","No"]],sum:()=>L.overnight[d.overnight]},
