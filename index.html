@@ -1227,7 +1227,7 @@ const G={
     return `${e.transit_intro?`<section class="callout">${IC.info}<span>${esc(e.transit_intro)}</span></section>`:""}
     ${legs.length?`<section class="gc jr">${legs.map((x,i)=>{const [c,ic]=kind(x.step||"");return `<div class="leg" style="--j:${i}"><div class="ic ${c}">${ic}</div><div class="lx"><b>${esc(x.step)}</b>${x.sub?`<span>${esc(x.sub)}</span>`:""}</div><div class="tm">${esc(x.time)}</div></div>`}).join("")}</section>`:""}
     ${trains.length?`<section class="gc"><div class="gh"><div><h2>Metra trains</h2><span>Glen Ellyn to Ogilvie</span></div><span class="ic metra">${IC.train}</span></div>
-      ${trains.map(t=>{const ours=/our train/i.test(t.note||"");return `<div class="trn ${ours?"ours":""}"><span class="t1">${esc(t.depart)}</span><span class="arr">${IC.arrow}</span><span class="t2">${esc(t.arrive)}</span>${t.note?`<span class="bd ${ours?"acc":""}">${esc(t.note)}</span>`:""}</div>`}).join("")}
+      ${trains.map(t=>{const ours=/\bour train\b/i.test(t.note||"");return `<div class="trn ${ours?"ours":""}"><span class="t1">${esc(t.depart)}</span><span class="arr">${IC.arrow}</span><span class="t2">${esc(t.arrive)}</span>${t.note?`<span class="bd ${ours?"acc":""}">${esc(t.note)}</span>`:""}</div>`}).join("")}
       ${e.trains_note?`<p class="fn">${esc(e.trains_note)}</p>`:""}
       <a class="lnk" href="https://metra.com/train-lines/UP-W" target="_blank" rel="noopener">Check Metra's schedule</a></section>`:""}
     ${costs.length?`<section class="lis"><div class="lh"><span>Cost</span></div>${costs.map(c=>`<div class="li two"><div class="k"><span>${esc(c.what)}</span>${c.sub?`<small>${esc(c.sub)}</small>`:""}</div><span class="v strong">${esc(c.cost)}</span></div>`).join("")}</section>`:""}`;
