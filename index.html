@@ -828,6 +828,16 @@ body.admin .fp-panel select{width:100%}
 .intro-on #app *,.intro-on #app *::before,.intro-on #app *::after{animation-play-state:paused!important}
 @keyframes inDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes inFill{from{opacity:0}to{opacity:1}}
+
+/* bring something */
+.snk{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.snk button{border:1.5px solid var(--sep);background:var(--soft);color:var(--t1);border-radius:999px;padding:10px 16px;font:600 14px var(--sans);cursor:pointer;transition:background .2s,border-color .2s,transform .3s var(--spring)}
+.snk button:active{transform:scale(.94)}
+.snk button.on{background:var(--tint);border-color:var(--blue)}
+.snv{text-align:right;overflow-wrap:anywhere;min-width:0;margin-left:auto}
+.snp{padding:4px 20px 8px}
+.snf{padding:10px 20px 16px;font:500 13px var(--sans);opacity:.65}
+#snacks .k{flex:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1252,6 +1262,7 @@ function spotSelect(f,plan){
     ${[["third_floor","Third floor"],["basement","Basement"]].map(([id,n])=>`<optgroup label="${n}">${o(id,n+", guest picks the spot")}${all.filter(s=>s.floor===id).map(s=>o("spot:"+s.id,s.name)).join("")}</optgroup>`).join("")}${o("other","Other (type where)")}</select>
     <div data-when="other"><label class="l" for="f_note">Where?</label><input id="f_note" name="spot_note" maxlength="60" value="${esc(f.spot_note)}" placeholder="Guest room, den"></div>`;
 }
+const SNACKS=["Chips","Cookies","Dip","Candy","Pizza","Ice","Cups","Mixers"];
 function rsvpForm(f,{admin=false,plan=null}={}){
   f=f||{};
   return `<form class="rsvp" novalidate>
@@ -1279,9 +1290,16 @@ function rsvpForm(f,{admin=false,plan=null}={}){
         </div>
       </div>
     </div>
+    ${admin?`<label class="l" for="f_snack">Bringing to share</label><input id="f_snack" name="snack" maxlength="40" value="${esc(f.snack)}" placeholder="Chips, cookies">`:""}
     ${admin?spotSelect(f,plan):""}
     <div class="err" data-err></div>
   </form>`;
+}
+const snackField=v=>`<input class="field" id="r_snack" maxlength="40" autocapitalize="sentences" placeholder="Or type your own" aria-label="What you are bringing" value="${esc(v)}"><div class="snk">${SNACKS.map(x=>`<button type="button" class="${x===v?"on":""}">${x}</button>`).join("")}</div>`;
+function wireSnack(root){
+  const i=$("#r_snack",root);if(!i)return;
+  const paint=()=>$$(".snk button",root).forEach(b=>b.classList.toggle("on",b.textContent===i.value.trim()));
+  $$(".snk button",root).forEach(b=>b.onclick=()=>{i.value=b.textContent;paint();const er=$(".err",root);if(er)er.textContent=""});i.oninput=paint;
 }
 function wireForm(form){
   const sync=()=>{const v=readForm(form,true);
@@ -1297,6 +1315,7 @@ function readForm(form){
   const d={name:t("name"),phone:t("phone"),pregame:r("pregame"),ticket:r("ticket"),overnight:r("overnight"),
     is_21:!!$("[name=is_21]",form)?.checked,air_mattress:r("air_mattress")==="true",bringing_car:r("bringing_car")==="true",
     car_make:t("car_make"),car_model:t("car_model"),car_color:t("car_color"),car_plate:t("car_plate").toUpperCase(),car_state:t("car_state")};
+  if($("[name=snack]",form))d.snack=t("snack");
   if($("[name=email]",form))d.email=t("email").toLowerCase();
   if($("[name=spot_pick]",form)){const v=t("spot_pick"),id=v.startsWith("spot:")?v.slice(5):"";d.spot_id=id;d.sleep_spot=id?(id.startsWith("bs_")?"basement":"third_floor"):v;d.spot_note=v==="other"?t("spot_note"):""}
   if(d.overnight==="no"){d.bringing_car=false;d.air_mattress=false}
@@ -1416,9 +1435,10 @@ const G={
   async act(a,btn){
     if(a==="other"){this.step="email";this.swapAuth();return}
     if(a==="resend"){if(Date.now()<this.cooldown){toast("Wait a few seconds, then try again");return}this.cooldown=Date.now()+45000;await this.checkEmail(this.email,true);return}
-    if(a==="signout"){FP.destroy();clearInterval(this._poll);this._occ=null;try{await rpc("nye_sign_out",{p_session:this.session})}catch(e){}store("nye_session",null);this.session=null;this.me=null;this.step="email";this.tab="home";scrollTo(0,0);await this.start();return}
+    if(a==="signout"){FP.destroy();clearInterval(this._poll);this._occ=null;this._snacks=null;try{await rpc("nye_sign_out",{p_session:this.session})}catch(e){}store("nye_session",null);this.session=null;this.me=null;this.step="email";this.tab="home";scrollTo(0,0);await this.start();return}
     if(a==="copy"){copyBtn(btn,btn.dataset.v);return}
     if(a==="edit"){this.rsvp("edit");return}
+    if(a==="snack"){this.pickSnack();return}
     if(a==="edit-stay"){this.rsvp("edit","overnight");return}
     if(a==="edit-car"){const m=this.me,st=m.overnight==="yes"||m.overnight==="maybe";this.rsvp("edit",st&&m.bringing_car?"cardetails":"car");return}
     if(a==="me"){this.profile();return}
@@ -1449,7 +1469,7 @@ const G={
     $$(".tabbar [data-tab]").forEach(b=>{const on=b.dataset.tab===this.tab;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
     placePill(!dir);
     this.bindView(v);startCountdowns(this.ev.date);onScroll();
-    clearInterval(this._poll);if(this.tab==="stay")this.stayLive();
+    clearInterval(this._poll);if(this.tab==="stay")this.stayLive();if(this.tab==="home")this.loadSnacks();
     reveal([...v.children].flatMap(c=>c.id==="segv"?[...c.children]:[c]));
   },
   bindView(root){
@@ -1465,6 +1485,29 @@ const G={
   },
   packed(){try{return new Set(JSON.parse(store("nye_bring")||"[]"))}catch(e){return new Set()}},
 
+  snackCard(){
+    const m=this.me,others=(this._snacks||[]).filter(x=>!x.me);
+    return `<div class="lh"><span>Bring one thing</span>${m.snack?`<button class="lnk" data-act="snack">Change</button>`:""}</div>
+      ${m.pregame==="no"?"":m.snack?`<div class="li"><span class="k">You</span><span class="v snv">${esc(m.snack)}</span></div>`:`<div class="snp"><button class="b pri full" data-act="snack">Pick yours</button></div>`}
+      ${others.map(x=>`<div class="li"><span class="k">${esc(x.n)}</span><span class="v snv">${esc(x.item)}</span></div>`).join("")}
+      <div class="snf">Plus your own drinks. BYOB.</div>`;
+  },
+  paintSnacks(){const c=$("#snacks");if(c){c.innerHTML=this.snackCard();this.bindView(c)}},
+  async loadSnacks(){
+    try{const l=await rpc("nye_snacks",{p_session:this.session});if(!Array.isArray(l))return;
+      const same=JSON.stringify(l)===JSON.stringify(this._snacks||[]);this._snacks=l;if(!same)this.paintSnacks()}catch(e){}
+  },
+  pickSnack(){
+    const s=sheet(`<div class="shh"><h3>What will you bring?</h3><button class="x" data-shx aria-label="Close">${IC.x}</button></div>
+      <div class="shc"><p class="qs">One thing to share, plus your own drinks.</p><form id="snf" novalidate>${snackField(this.me.snack||"")}<p class="err" role="alert"></p><button class="b pri full">Save</button></form></div>`);
+    const f=$("#snf",s.sh);wireSnack(f);
+    f.onsubmit=async ev=>{ev.preventDefault();const v=$("#r_snack",f).value.trim(),er=$(".err",f),b=$(".b.pri",f);
+      if(!v){er.textContent="Pick one or type your own.";shake(f);return}
+      busy(b,true);
+      try{this.me=await rpc("nye_update_me",{p_session:this.session,p_data:{snack:v}});s.close();this.paintSnacks();toast("Saved");this.loadSnacks()}
+      catch(e){busy(b,false,"Save");er.textContent=e.message}};
+  },
+
   v_home(){
     const e=this.ev,m=this.me,first=String(m.name||"").trim().split(" ")[0];
     const [pt,pa]=splitT(e.pregame_time);
@@ -1476,6 +1519,7 @@ const G={
     <section class="gc hc"><div class="eyebrow">${esc(fmtShort(e.date))}</div><div class="cd" data-cd role="timer" aria-label="Countdown to midnight"></div><div class="cdcap">until midnight</div></section>
     ${e.banner?`<section class="bn"><span class="bn-ic">${IC.info}</span><span class="bn-t">${esc(e.banner)}</span></section>`:""}
     ${rulesCard(lines(e.house_rules))}
+    <section class="lis" id="snacks">${this.snackCard()}</section>
     <section class="gc">
       <div class="pg-h"><div><div class="cap">Pregame</div><div class="big">${esc(pt||"TBD")}${pa?`<small>${esc(pa)}</small>`:""}</div></div><div class="pg-ic">${IC.home}</div></div>
       ${e.address?`<div class="addr">${esc(e.address)}</div>${e.address_notes?`<div class="addr2">${esc(e.address_notes)}</div>`:""}
@@ -1652,7 +1696,7 @@ const G={
     const isNew=mode==="new",src=isNew?{}:this.me,e=this.ev||{};
     const d={name:src.name||"",phone:src.phone||"",pregame:src.pregame||"",ticket:src.ticket||"",overnight:src.overnight||"",is_21:!!src.is_21,
       air_mattress:isNew?undefined:!!src.air_mattress,bringing_car:isNew?undefined:!!src.bringing_car,
-      car_make:src.car_make||"",car_model:src.car_model||"",car_color:src.car_color||"",car_plate:src.car_plate||"",car_state:src.car_state||"Illinois"};
+      car_make:src.car_make||"",car_model:src.car_model||"",car_color:src.car_color||"",car_plate:src.car_plate||"",car_state:src.car_state||"Illinois",snack:src.snack||""};
     if(!isNew&&d.overnight==="no"){d.air_mattress=undefined;d.bringing_car=undefined}
     const stay=()=>d.overnight==="yes"||d.overnight==="maybe";
     const carTxt=()=>[d.car_color,d.car_make,d.car_model].filter(Boolean).join(" ")+(d.car_plate?` · ${d.car_plate.toUpperCase()}`:"");
@@ -1661,6 +1705,8 @@ const G={
         html:()=>`<input class="field" id="r_name" autocomplete="name" autocapitalize="words" maxlength="60" placeholder="Full name" aria-label="Full name" value="${esc(d.name)}"><input class="field" id="r_phone" type="tel" autocomplete="tel" maxlength="25" placeholder="Phone (optional)" aria-label="Phone, optional" value="${esc(d.phone)}" style="margin-top:10px">`,
         read:()=>{d.name=$("#r_name").value.trim();d.phone=$("#r_phone").value.trim()},err:()=>!d.name&&"Add your name.",miss:()=>!d.name,sum:()=>d.name},
       {id:"pregame",label:"Pregame",k:"pregame",q:`Pregame at ${e.pregame_time||((e.host_name||"Caden")+"'s house")}?`,qs:e.address?shortAddr(e.address):"",opts:[["yes","I'll be there"],["maybe","Maybe"],["no","Can't make it"]],sum:()=>L.pregame[d.pregame]},
+      {id:"snack",label:"Bringing",form:true,show:()=>d.pregame!=="no",q:"What will you bring?",qs:"Everyone brings their own drinks and one thing to share.",
+        html:()=>snackField(d.snack),read:()=>{d.snack=$("#r_snack").value.trim()},err:()=>!d.snack&&"Pick one or type your own.",miss:()=>!d.snack,sum:()=>d.snack},
       {id:"ticket",label:"Crawl ticket",k:"ticket",q:"Bar crawl ticket?",qs:e.promo_code?`Code ${e.promo_code} gets you a discount.`:"",opts:[["yes","Bought it"],["no","Not yet"],["not_going","Not going"]],sum:()=>L.ticket[d.ticket]},
       {id:"age",label:"21+",k:"is_21",show:()=>d.ticket&&d.ticket!=="not_going",q:"21 or older?",qs:"Every bar checks ID.",opts:[[true,"Yes, I'll bring my ID"]],miss:()=>!d.is_21,err:()=>!d.is_21&&"The bar crawl is 21+ only.",hide:true},
       {id:"overnight",label:"Overnight",k:"overnight",q:"Staying the night?",qs:"Basement or third floor. Bring your own bedding.",opts:[["yes","Yes"],["maybe","Maybe"],["no","No"]],sum:()=>L.overnight[d.overnight]},
@@ -1700,7 +1746,7 @@ const G={
       box.innerHTML=`<div class="stp ${dir>0?"f":"b"}">${h}</div>`;box.scrollTop=0;
       $$("[data-step]",box).forEach(b=>b.onclick=()=>{hist.push("review");jump=true;go(b.dataset.step,1)});
       const sb=$("[data-r=submit]",box);if(sb)sb.onclick=()=>submit(sb);
-      const f=$("#rf",box);if(f){const x=V.find(y=>y.id===cur);f.onsubmit=ev=>{ev.preventDefault();x.read();const er=x.err&&x.err();if(er){$("#rerr",box).textContent=er;shake(f);return}next()};setTimeout(()=>{const i=$("input",f);if(i&&!i.value&&matchMedia("(hover:hover)").matches)i.focus()},60)}
+      const f=$("#rf",box);if(f){wireSnack(f);const x=V.find(y=>y.id===cur);f.onsubmit=ev=>{ev.preventDefault();x.read();const er=x.err&&x.err();if(er){$("#rerr",box).textContent=er;shake(f);return}next()};setTimeout(()=>{const i=$("input",f);if(i&&!i.value&&matchMedia("(hover:hover)").matches)i.focus()},60)}
       $$(".opt",box).forEach(b=>b.onclick=()=>{if(lock)return;const x=V.find(y=>y.id===cur);const raw=b.dataset.v,val=raw==="true"?true:raw==="false"?false:raw;
         const prev=d[x.k];d[x.k]=val;
         if(x.k==="overnight"&&prev==="no"&&val!=="no"){d.air_mattress=undefined;d.bringing_car=undefined}
@@ -1712,6 +1758,7 @@ const G={
       if(bad){hist.push("review");jump=true;go(bad.id,1);const er=$("#rerr",box);if(er)er.textContent=(bad.err&&bad.err())||"Answer this to continue.";return}
       const o=stay();
       const p={name:d.name,phone:d.phone,pregame:d.pregame,ticket:d.ticket,overnight:d.overnight,is_21:!!d.is_21,air_mattress:o&&!!d.air_mattress,bringing_car:o&&!!d.bringing_car,
+        snack:d.pregame==="no"?"":d.snack,
         car_make:d.car_make,car_model:d.car_model,car_color:d.car_color,car_plate:String(d.car_plate||"").toUpperCase(),car_state:d.car_state};
       const lbl=isNew?"Send RSVP":"Save changes";busy(btn,true);
       try{
@@ -1885,7 +1932,7 @@ const A={
     $$("th[data-s]").forEach(th=>th.onclick=()=>{const k=th.dataset.s;this.sort=this.sort.k===k?{k,d:-this.sort.d}:{k,d:1};this.render()});
     $("[data-a=names]").onclick=()=>copy(this.rows().map(x=>x.name).join("\n"),"Names copied");
     $("[data-a=emails]").onclick=()=>copy(this.rows().map(x=>x.email).join(", "),"Emails copied");
-    $("[data-a=csv]").onclick=()=>this.csv(this.rows(),["name","email","phone","pregame","ticket","overnight","is_21","sleep_spot","spot_id","spot_note","air_mattress","bringing_car","car_make","car_model","car_color","car_plate","car_state","created_at","updated_at"],"nye-guests.csv");
+    $("[data-a=csv]").onclick=()=>this.csv(this.rows(),["name","email","phone","pregame","ticket","overnight","is_21","sleep_spot","spot_id","spot_note","snack","air_mattress","bringing_car","car_make","car_model","car_color","car_plate","car_state","created_at","updated_at"],"nye-guests.csv");
   },
   csv(rows,cols,file){const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const csv=[cols.join(","),...rows.map(r=>cols.map(c=>q(r[c])).join(","))].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=file;document.body.appendChild(a);a.click();a.remove()},
   openGuest(id){
