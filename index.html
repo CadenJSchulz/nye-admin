@@ -838,6 +838,14 @@ body.admin .fp-panel select{width:100%}
 .snp{padding:4px 20px 8px}
 .snf{padding:10px 20px 16px;font:500 13px var(--sans);opacity:.65}
 #snacks .k{flex:none;white-space:nowrap}
+.snk button.tk:not(.on){opacity:.5}
+.snw{margin:-6px 0 12px;font:600 13px var(--sans);color:var(--blue)}
+.snw:empty{display:none}
+.sntk{margin:0 0 4px;font:500 14px var(--sans)}
+.sntk>span{display:block;margin-bottom:4px;font-size:13px;opacity:.65}
+.sntk div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--sep)}
+.sntk b{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.sntk i{font-style:normal;opacity:.65;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1295,11 +1303,23 @@ function rsvpForm(f,{admin=false,plan=null}={}){
     <div class="err" data-err></div>
   </form>`;
 }
-const snackField=v=>`<input class="field" id="r_snack" maxlength="40" autocapitalize="sentences" placeholder="Or type your own" aria-label="What you are bringing" value="${esc(v)}"><div class="snk">${SNACKS.map(x=>`<button type="button" class="${x===v?"on":""}">${x}</button>`).join("")}</div>`;
+const snackField=v=>`<input class="field" id="r_snack" maxlength="40" autocapitalize="sentences" placeholder="Or type your own" aria-label="What you are bringing" value="${esc(v)}"><div class="snk">${SNACKS.map(x=>`<button type="button" class="${x===v?"on":""}">${x}</button>`).join("")}</div><p class="snw" aria-live="polite"></p><div class="sntk"></div>`;
+const snackKey=v=>" "+String(v).toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/s\b/g,"")+" ";
+const sameSnack=(a,b)=>{const x=snackKey(a),y=snackKey(b);return x.trim()!==""&&y.trim()!==""&&(x.includes(y)||y.includes(x))};
 function wireSnack(root){
   const i=$("#r_snack",root);if(!i)return;
-  const paint=()=>$$(".snk button",root).forEach(b=>b.classList.toggle("on",b.textContent===i.value.trim()));
+  let taken=[];
+  const paint=()=>{
+    const v=i.value.trim(),hit=taken.filter(x=>sameSnack(x.item,v)),who=hit.map(x=>x.n).filter(Boolean);
+    $$(".snk button",root).forEach(b=>{b.classList.toggle("on",b.textContent===v);b.classList.toggle("tk",taken.some(x=>sameSnack(x.item,b.textContent)))});
+    $(".snw",root).textContent=!hit.length?"":who.length?`Already coming from ${who.join(", ")}.`:"Someone is already bringing this.";
+  };
   $$(".snk button",root).forEach(b=>b.onclick=()=>{i.value=b.textContent;paint();const er=$(".err",root);if(er)er.textContent=""});i.oninput=paint;
+  rpc("nye_snacks",{p_session:G.session||null}).then(l=>{
+    if(!Array.isArray(l))return;taken=l.filter(x=>!x.me);
+    if(taken.length)$(".sntk",root).innerHTML=`<span>Already coming</span>${taken.map(x=>`<div><b>${esc(x.item)}</b>${x.n?`<i>${esc(x.n)}</i>`:""}</div>`).join("")}`;
+    paint();
+  }).catch(()=>{});
 }
 function wireForm(form){
   const sync=()=>{const v=readForm(form,true);
