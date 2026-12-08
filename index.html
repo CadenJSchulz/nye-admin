@@ -1429,7 +1429,8 @@ function rsvpForm(f,{admin=false,plan=null}={}){
     <div class="l">Staying the night?</div>${seg("overnight",[["yes","Yes"],["maybe","Maybe"],["no","No"]],f.overnight)}
     <div class="sub-block" data-when="overnight">
       <div class="l">Bringing an air mattress?</div>${seg("air_mattress",[["true","Yes"],["false","No"]],f.air_mattress===undefined?"":String(!!f.air_mattress))}
-      <div class="l">Leaving a car overnight?</div>${seg("bringing_car",[["true","Yes"],["false","No"]],f.bringing_car===undefined?"":String(!!f.bringing_car))}
+    </div>
+      <div class="l">Driving here?</div>${seg("bringing_car",[["true","Yes"],["false","No"]],f.bringing_car===undefined?"":String(!!f.bringing_car))}
       <div data-when="car">
         <div class="grid3">
           <div><label class="l" for="f_make">Make</label><input id="f_make" name="car_make" maxlength="40" value="${esc(f.car_make)}"></div>
@@ -1441,7 +1442,6 @@ function rsvpForm(f,{admin=false,plan=null}={}){
           <div><label class="l" for="f_state">Plate state</label><input id="f_state" name="car_state" maxlength="20" value="${esc(f.car_state||"Illinois")}"></div>
         </div>
       </div>
-    </div>
     ${admin?`<label class="l" for="f_snack">Bringing to share</label><input id="f_snack" name="snack" maxlength="40" value="${esc(f.snack)}" placeholder="Chips, cookies">`:""}
     ${admin?spotSelect(f,plan):""}
     <div class="err" data-err></div>
@@ -1481,7 +1481,7 @@ function readForm(form){
   if($("[name=snack]",form))d.snack=t("snack");
   if($("[name=email]",form))d.email=t("email").toLowerCase();
   if($("[name=spot_pick]",form)){const v=t("spot_pick"),id=v.startsWith("spot:")?v.slice(5):"";d.spot_id=id;d.sleep_spot=id?(id.startsWith("bs_")?"basement":"third_floor"):v;d.spot_note=v==="other"?t("spot_note"):""}
-  if(d.overnight==="no"){d.bringing_car=false;d.air_mattress=false}
+  if(d.overnight==="no")d.air_mattress=false;
   return d;
 }
 
@@ -1632,7 +1632,7 @@ const G={
     if(a==="edit"){this.rsvp("edit");return}
     if(a==="snack"){this.pickSnack();return}
     if(a==="edit-stay"){this.rsvp("edit","overnight");return}
-    if(a==="edit-car"){const m=this.me,st=m.overnight==="yes"||m.overnight==="maybe";this.rsvp("edit",st&&m.bringing_car?"cardetails":"car");return}
+    if(a==="edit-car"){this.rsvp("edit",this.me.bringing_car?"cardetails":"car");return}
     if(a==="me"){this.profile();return}
     if(a==="guests"){this.guests();return}
   },
@@ -1893,13 +1893,15 @@ const G={
     const e=this.ev,m=this.me,staying=m.overnight==="yes"||m.overnight==="maybe";
     const items=lines(e.bring_list),pk=this.packed();
     const car=[m.car_color,m.car_make,m.car_model].filter(Boolean).join(" ");
+    const carRow=m.bringing_car?`<button class="li tap" data-act="edit-car"><span class="k">Car</span><span class="v">${esc(car)}<br><span class="mono">${esc(m.car_plate)}</span></span>${IC.chev}</button>`:`<button class="li tap" data-act="edit-car"><span class="k">Car</span><span class="v">None</span>${IC.chev}</button>`;
     return `<h1 class="lt">Overnight</h1>
     ${staying?`<section class="gc" id="spotCard">${this.spotCard()}</section>
       ${e.floorplan&&this.lockKind()!=="other"?`<section class="gc fpc"><div class="cap">Claim your spot</div><div id="fpHost"></div></section>`:""}
       <section class="lis">${row("Air mattress",`<span class="v">${m.air_mattress?"Bringing one":"Not bringing"}</span>`)}
-      ${m.bringing_car?`<button class="li tap" data-act="edit-car"><span class="k">Car</span><span class="v">${esc(car)}<br><span class="mono">${esc(m.car_plate)}</span></span>${IC.chev}</button>`:`<button class="li tap" data-act="edit-car"><span class="k">Car</span><span class="v">None</span>${IC.chev}</button>`}</section>
+      ${carRow}</section>
       ${e.parking_info&&!m.bringing_car?`<section class="callout">${IC.car}<span>${esc(e.parking_info)}</span></section>`:""}`
-    :`<section class="gc empty-g"><div class="eg-ic">${IC.moon}</div><b>Not staying over</b><span>Changed your mind?</span><button class="b sec sm" data-act="edit-stay">Update RSVP</button></section>`}
+    :`<section class="gc empty-g"><div class="eg-ic">${IC.moon}</div><b>Not staying over</b><span>Changed your mind?</span><button class="b sec sm" data-act="edit-stay">Update RSVP</button></section>
+      <section class="lis">${carRow}</section>`}
     ${!staying&&e.floorplan?`<section class="gc fpc"><div class="cap">Where you can sleep</div><div id="fpHost"></div></section>`:""}
     ${items.length?`<section class="lis"><div class="lh"><span>Bring</span><span class="lh-r" id="pkc">${items.filter(x=>pk.has(x)).length} of ${items.length}</span></div>${items.map(x=>`<div class="li ckr ${pk.has(x)?"on":""}" data-k="${esc(x)}" role="checkbox" aria-checked="${pk.has(x)}" tabindex="0"><span class="ckb">${IC.check}</span><span class="ckt">${esc(x)}</span></div>`).join("")}</section>`:""}
     <button class="gc link-c tap" data-go="home"><span>${IC.shield}</span><div><b>House rules</b><small>On the Home tab</small></div>${IC.chev}</button>`;
@@ -1927,7 +1929,7 @@ const G={
     const d={name:src.name||"",phone:src.phone||"",pregame:src.pregame||"",ticket:src.ticket||"",overnight:src.overnight||"",is_21:!!src.is_21,
       air_mattress:isNew?undefined:!!src.air_mattress,bringing_car:isNew?undefined:!!src.bringing_car,
       car_make:src.car_make||"",car_model:src.car_model||"",car_color:src.car_color||"",car_plate:src.car_plate||"",car_state:src.car_state||"Illinois",snack:src.snack||""};
-    if(!isNew&&d.overnight==="no"){d.air_mattress=undefined;d.bringing_car=undefined}
+    if(!isNew&&d.overnight==="no")d.air_mattress=undefined;
     const stay=()=>d.overnight==="yes"||d.overnight==="maybe";
     const carTxt=()=>[d.car_color,d.car_make,d.car_model].filter(Boolean).join(" ")+(d.car_plate?` · ${d.car_plate.toUpperCase()}`:"");
     const S=[
@@ -1941,8 +1943,8 @@ const G={
       {id:"age",label:"21+",k:"is_21",show:()=>d.ticket&&d.ticket!=="not_going",q:"21 or older?",qs:"Every bar checks ID.",opts:[[true,"Yes, I'll bring my ID"]],miss:()=>!d.is_21,err:()=>!d.is_21&&"The bar crawl is 21+ only.",hide:true},
       {id:"overnight",label:"Overnight",k:"overnight",q:"Staying the night?",qs:"Basement or third floor. Bring your own bedding.",opts:[["yes","Yes"],["maybe","Maybe"],["no","No"]],sum:()=>L.overnight[d.overnight]},
       {id:"mattress",label:"Air mattress",k:"air_mattress",show:stay,q:"Bringing an air mattress?",qs:"And a pump, if it needs one.",opts:[[true,"Yes"],[false,"No"]],sum:()=>d.air_mattress?"Yes":"No"},
-      {id:"car",label:"Car",k:"bringing_car",show:stay,q:"Leaving a car here overnight?",qs:"Caden registers cars with the city.",opts:[[true,"Yes"],[false,"No"]],sum:()=>d.bringing_car?carTxt():"No car"},
-      {id:"cardetails",label:"Car details",form:true,show:()=>stay()&&d.bringing_car===true,q:"Your car",qs:"For city parking registration.",hide:true,
+      {id:"car",label:"Car",k:"bringing_car",q:"Driving here?",qs:"Caden registers cars with the city.",opts:[[true,"Yes"],[false,"No"]],sum:()=>d.bringing_car?carTxt():"No car"},
+      {id:"cardetails",label:"Car details",form:true,show:()=>d.bringing_car===true,q:"Your car",qs:"For city parking registration.",hide:true,
         html:()=>`<div class="g2"><label class="fl"><span>Make</span><input class="field" id="r_make" maxlength="40" placeholder="Make" aria-label="Make" autocapitalize="words" value="${esc(d.car_make)}"></label><label class="fl"><span>Model</span><input class="field" id="r_model" maxlength="40" placeholder="Model" aria-label="Model" autocapitalize="words" value="${esc(d.car_model)}"></label></div>
           <div class="g2"><label class="fl"><span>Color</span><input class="field" id="r_color" maxlength="30" placeholder="Color" aria-label="Color" autocapitalize="words" value="${esc(d.car_color)}"></label><label class="fl"><span>License plate</span><input class="field" id="r_plate" maxlength="12" placeholder="Plate" aria-label="License plate" autocapitalize="characters" autocorrect="off" value="${esc(d.car_plate)}"></label></div>
           <label class="fl"><span>Plate state</span><input class="field" id="r_state" maxlength="20" placeholder="Plate state" aria-label="Plate state" value="${esc(d.car_state)}"></label>`,
@@ -1979,7 +1981,7 @@ const G={
       const f=$("#rf",box);if(f){wireSnack(f);const x=V.find(y=>y.id===cur);f.onsubmit=ev=>{ev.preventDefault();x.read();const er=x.err&&x.err();if(er){$("#rerr",box).textContent=er;shake(f);return}next()};setTimeout(()=>{const i=$("input",f);if(i&&!i.value&&matchMedia("(hover:hover)").matches)i.focus()},60)}
       $$(".opt",box).forEach(b=>b.onclick=()=>{if(lock)return;const x=V.find(y=>y.id===cur);const raw=b.dataset.v,val=raw==="true"?true:raw==="false"?false:raw;
         const prev=d[x.k];d[x.k]=val;
-        if(x.k==="overnight"&&prev==="no"&&val!=="no"){d.air_mattress=undefined;d.bringing_car=undefined}
+        if(x.k==="overnight"&&prev==="no"&&val!=="no")d.air_mattress=undefined;
         $$(".opt",box).forEach(o=>{o.classList.toggle("on",o===b);o.setAttribute("aria-checked",o===b)});
         lock=true;setTimeout(next,RM()?0:300)});
     };
@@ -1987,7 +1989,7 @@ const G={
       const V=vis(),bad=V.find(x=>missing(x)||(x.err&&x.err()));
       if(bad){hist.push("review");jump=true;go(bad.id,1);const er=$("#rerr",box);if(er)er.textContent=(bad.err&&bad.err())||"Answer this to continue.";return}
       const o=stay();
-      const p={name:d.name,phone:d.phone,pregame:d.pregame,ticket:d.ticket,overnight:d.overnight,is_21:!!d.is_21,air_mattress:o&&!!d.air_mattress,bringing_car:o&&!!d.bringing_car,
+      const p={name:d.name,phone:d.phone,pregame:d.pregame,ticket:d.ticket,overnight:d.overnight,is_21:!!d.is_21,air_mattress:o&&!!d.air_mattress,bringing_car:!!d.bringing_car,
         snack:d.pregame==="no"?"":d.snack,
         car_make:d.car_make,car_model:d.car_model,car_color:d.car_color,car_plate:String(d.car_plate||"").toUpperCase(),car_state:d.car_state};
       const lbl=isNew?"Send RSVP":"Save changes";busy(btn,true);
@@ -2188,9 +2190,9 @@ const A={
 
   t_cars(){
     const cars=this.data.guests.filter(x=>x.bringing_car);
-    return `<section class="card" style="margin-top:0"><div class="between">${secH("car","Cars staying overnight",`${cars.length} to register with the city`)}
+    return `<section class="card" style="margin-top:0"><div class="between">${secH("car","Cars",`${cars.length} to register with the city`)}
       <div class="row"><button class="btn ghost sm" data-a="carcopy">Copy as text</button><button class="btn ghost sm" data-a="carcsv">Download CSV</button></div></div>
-      ${cars.length?`<div class="scroll"><table><thead><tr><th>Guest</th><th>Make</th><th>Model</th><th>Color</th><th>Plate</th><th>State</th><th>Phone</th><th>Overnight</th></tr></thead><tbody>${cars.map(x=>`<tr data-id="${x.id}" tabindex="0"><td><b>${esc(x.name)}</b></td><td>${esc(x.car_make)}</td><td>${esc(x.car_model)}</td><td>${esc(x.car_color)}</td><td style="font-family:ui-monospace,Menlo,monospace">${esc(x.car_plate)}</td><td>${esc(x.car_state)}</td><td class="muted">${esc(x.phone||"")}</td><td>${pill("overnight",x.overnight)}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">No cars yet. Guests who stay over and drive add their car on their RSVP.</div>`}
+      ${cars.length?`<div class="scroll"><table><thead><tr><th>Guest</th><th>Make</th><th>Model</th><th>Color</th><th>Plate</th><th>State</th><th>Phone</th><th>Overnight</th></tr></thead><tbody>${cars.map(x=>`<tr data-id="${x.id}" tabindex="0"><td><b>${esc(x.name)}</b></td><td>${esc(x.car_make)}</td><td>${esc(x.car_model)}</td><td>${esc(x.car_color)}</td><td style="font-family:ui-monospace,Menlo,monospace">${esc(x.car_plate)}</td><td>${esc(x.car_state)}</td><td class="muted">${esc(x.phone||"")}</td><td>${pill("overnight",x.overnight)}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">No cars yet. Guests who drive add their car on their RSVP.</div>`}
     </section>`;
   },
   b_cars(){
