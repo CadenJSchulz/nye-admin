@@ -1041,13 +1041,14 @@ function topoSvg(){
 const G={
   session:null,ev:null,me:null,tab:"home",seg:"there",step:"email",email:"",firstName:"",cooldown:0,
   async start(){
+    const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){this._deep=h;history.replaceState(null,"",location.pathname+location.search)}
     this.session=store("nye_session");this.email=store("nye_email")||"";
     try{const r=await rpc("nye_event",{p_session:this.session});this.ev=r.event||{};this.me=r.me;
       if(this.session&&!this.me){store("nye_session",null);this.session=null}
       this.render()}
     catch(e){$("#app").innerHTML=`<main class="land"><div class="land-hero"><h1 class="q">Can't load right now</h1><p class="qs">${esc(e.message)}</p><div><button class="b pri" onclick="location.reload()">Try again</button></div></div></main>`}
   },
-  render(){document.title=this.ev.title||"New Year's Eve";if(!this.me)return this.landing();this.shell()},
+  render(){document.title=this.ev.title||"New Year's Eve";if(!this.me)return this.landing();if(this._deep){this.tab=this._deep;this._deep=null}this.shell()},
 
   /* ---------- signed out ---------- */
   landing(){
