@@ -22,7 +22,7 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23112033'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%235B8DEF'/%3E%3C/svg%3E">
 <style>
@@ -874,31 +874,123 @@ body.admin .fp-panel select{width:100%}
 .tn-then b{flex:1;min-width:0}
 .tn-then i{font-style:normal;color:rgba(255,255,255,.75);white-space:nowrap}
 
+/* ---------- preview look (?night=1): midnight ink, ivory, champagne, serif display ---------- */
+html.night{color-scheme:dark;
+  --white:#12161F;--bg:#0A0D14;--soft:#171C27;--tint:#171C27;--tint2:#1C2230;--tint3:#252C3C;
+  --t1:#F3EEE3;--t2:#B4B0A8;--t3:#928F8A;--t4:rgba(180,176,168,.5);--navy:#0A0D14;--inv:#15120B;
+  --blue:#D8BC82;--blue1:#5C5038;--blue2:#C2A56A;--royal:#D8BC82;--royal-ink:#E6D0A0;--peri:#2A2D3D;--aqua:#22303A;
+  --border:rgba(222,200,150,.2);--sep:rgba(222,200,150,.13);--s1:#12161F;--ink2:#D8D3C8;
+  --green-ink:#8FCBAA;--amber-ink:#E3BC7E;--red-ink:#E79AA2;--greenbg:rgba(143,203,170,.1);--amberbg:rgba(227,188,126,.1);
+  --g-btn:linear-gradient(180deg,#E7D2A4,#CDAE70);--g-pri:linear-gradient(90deg,#E7D2A4,#CDAE70);
+  --sh1:none;--sh2:0 24px 60px rgba(0,0,0,.5);--sh-btn:none;--rc:20px;
+  --disp:"Instrument Serif","Cormorant Garamond",Georgia,serif;--round:"Instrument Serif",Georgia,serif}
+html.night body::before,html.night .amb{display:none}
 
-/* night theme, preview only (?night=1) */
-html.night{color-scheme:dark;--white:#162137;--bg:#0B1220;--soft:#1B2842;--tint:#1E2B47;--tint2:#233252;--tint3:#2A3B5F;
-  --t1:#F4F1EA;--t2:#AEB8CC;--t3:#9AA6BD;--t4:rgba(174,184,204,.55);--navy:#0B1220;--inv:#14192A;
-  --blue:#E4C27A;--blue1:#6E5C38;--blue2:#CDAA63;--royal:#E4C27A;--royal-ink:#EFD398;--peri:#3A3456;--aqua:#1F3A4A;
-  --border:#2A3856;--sep:#26334F;--s1:#162137;--ink2:#D5DBE8;
-  --green-ink:#7BD8AC;--amber-ink:#F0C27E;--red-ink:#F29AA7;
-  --g-btn:linear-gradient(135deg,#F2D79B 0%,#E4C27A 60%,#D3AC5E 100%);
-  --sh1:0 1px 2px rgba(0,0,0,.35);--sh2:0 16px 40px rgba(0,0,0,.45);--sh-btn:0 6px 18px rgba(228,194,122,.18)}
-html.night .nav.solid{background:#0B1220;box-shadow:0 1px 0 #26334F}
-html.night body::before{opacity:.12}
-html.night .amb{opacity:.14}
-html.night .rules{background:#162137}
-html.night .tabbar{background:#1F2C49;box-shadow:0 12px 32px rgba(0,0,0,.5),inset 0 0 0 1px #30416A}
-html.night .tabbar button{color:rgba(244,241,234,.75)}
-html.night .tabbar .tb-ind,html.night .tabbar button.on{color:#14192A}
-html.night .tabbar .tb-ind{background:#E4C27A}
-html.night .tabbar:not(:has(.tb-ind)) button.on,html.night .tabbar .tb-in:not(.ready) button.on{background:#E4C27A}
-html.night .sgc>i,html.night .tl .tm,html.night .jr .tm,html.night .ru-ic{background:#0B1220;color:#F4F1EA}
-html.night .sgc button.on{color:#F4F1EA}
-html.night .tkt-top{background:linear-gradient(135deg,#2A3B66,#1C2A4C);color:#F4F1EA}
-html.night .tn{background:linear-gradient(160deg,#1E2C4E 0%,#3A2F52 100%);box-shadow:inset 0 0 0 1px rgba(228,194,122,.35)}
-html.night .hc{background:radial-gradient(130% 95% at 50% -15%,rgba(228,194,122,.2) 0%,rgba(228,194,122,0) 70%),var(--white)}
-html.night .fp-seg button.on{background:#E4C27A;color:#14192A}
+/* type */
+html.night .lt{font:400 46px/1 var(--disp);letter-spacing:-.01em}
+html.night .big{font:400 60px/1 var(--disp);letter-spacing:-.01em}
+html.night .big2{font:400 36px/1.1 var(--disp);letter-spacing:0}
+html.night .big small{font:600 14px var(--sans);letter-spacing:.1em}
+html.night .q,html.night .shh h3,html.night .ah,html.night .tkt h2,html.night .gh h2{font-family:var(--disp);font-weight:400;letter-spacing:0}
+html.night .q{font-size:38px;line-height:1.08}
+html.night .tkt h2{font-size:34px;line-height:1.05}
+html.night .gh h2{font-size:26px}
+html.night .lh,html.night .cap,html.night .k2{font:700 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--royal)}
+html.night .lh-r,html.night .lh .lnk{letter-spacing:.02em;text-transform:none;font:600 13px var(--sans)}
+
+/* surfaces: one framed card per screen, everything else sits on the page with hairlines */
+html.night .gc{border:1px solid var(--sep);box-shadow:none}
+html.night .view>.lis,html.night #segv>.lis{background:none;border-radius:0;border-top:1px solid var(--sep);margin:22px 4px 0;box-shadow:none}
+html.night .view>.lis .lh{padding:20px 0 6px}
+html.night .view>.lis .li{padding-left:0;padding-right:0}
+html.night .view>.lis .li+.li::before{left:0;right:0}
+html.night .view>.lis+.gc,html.night .view>.lis+.tn,html.night .view>.lis+.cl{margin-top:22px}
+html.night .view>.cl{background:none;border-radius:0;border-top:1px solid var(--sep);margin:22px 4px 0;box-shadow:none}
+html.night .view>.cl+.cl{margin-top:0}
+html.night .view>.cl>button{padding-left:0;padding-right:0}
+html.night .view>.cl .cb ul{padding-left:0;padding-right:0}
+html.night .bn,html.night .callout{background:none;border:1px solid var(--border)}
+html.night .snf{padding-left:0}
+html.night .st{background:none;padding-right:0;font-weight:600}
+html.night .todo i{border-width:1.5px}
+
+/* hero: countdown straight on the page */
+html.night .hc{background:none;border:0;padding:6px 0 26px}
+html.night .hc .eyebrow{font:700 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--royal)}
+html.night .hc .cu{background:none;box-shadow:none;border-radius:0}
+html.night .hc .cu+.cu{border-left:1px solid var(--sep)}
+html.night .hc .dg{font:400 58px/1 var(--disp)}
+html.night .hc .cu small,html.night .cdcap{font:600 10px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--t3)}
+html.night .view>.hc+.gc,html.night .view>#todo:empty+.gc{border-color:var(--border);background:linear-gradient(180deg,#171C28,#10141D)}
+html.night .pg-ic{background:none;box-shadow:inset 0 0 0 1px var(--border)}
+
+/* controls */
+html.night .b{border-radius:14px;letter-spacing:.01em}
+html.night .b.sec{background:none;box-shadow:inset 0 0 0 1px var(--border);color:var(--t1)}
+html.night .nav.solid{background:#0A0D14;box-shadow:0 1px 0 var(--sep)}
+html.night .nav-t{font:400 22px var(--disp)}
+html.night .av{background:none;box-shadow:inset 0 0 0 1px var(--border);color:var(--royal)}
+html.night .tabbar{left:0;right:0;bottom:0;max-width:none;border-radius:0;background:#0D111A;box-shadow:0 -1px 0 var(--sep);padding:6px 10px calc(var(--sab) + 4px)}
+html.night .tabbar .tb-in{max-width:460px;margin:0 auto}
+html.night .tabbar .tb-ind{display:none}
+html.night .tabbar button,html.night .tabbar button.on{background:none;border-radius:0;color:var(--t3);font-weight:600;letter-spacing:.04em}
+html.night .tabbar button.on{color:var(--royal)}
+
+/* the night list */
+.nlede{margin:0 4px 6px;color:var(--t2);font:500 14px/1.5 var(--alt)}
+.nl{margin:0 4px}
+.ns{border-top:1px solid var(--sep)}
+html.night .view .nl .cl{background:none;border-radius:0;margin:0;box-shadow:none}
+.ns>button,.ns.flat{display:grid;grid-template-columns:78px minmax(0,1fr) 16px;gap:12px;align-items:center;width:100%;padding:17px 0;background:none;border:0;color:var(--t1);text-align:left;font:inherit}
+html.night .nl .cl>button{display:grid;padding:17px 0;font:inherit}
+.ns time{font:400 27px/1 var(--disp);white-space:nowrap}
+.ns time small{display:block;margin-top:3px;font:700 9.5px var(--sans);letter-spacing:.18em;color:var(--t3)}
+.nx{display:block}
+.nx b{display:block;font:700 15.5px var(--sans)}
+.nx small{display:block;color:var(--t3);font:500 13px/1.4 var(--alt)}
+.ns>button>svg{width:15px;height:15px;color:var(--t3);transition:transform .3s var(--ease)}
+.ns.open>button>svg{transform:rotate(90deg)}
+.ns.done{opacity:.5}
+.ns.now time,.ns.now .nx b{color:var(--royal)}
+.nd{padding:0 0 18px 90px}
+.nr{display:flex;justify-content:space-between;gap:12px;padding:8px 0;font:600 14px var(--sans)}
+.nr small{display:block;color:var(--t3);font:500 13px/1.4 var(--alt)}
+.nr b{white-space:nowrap;font-weight:700}
+.nr.ours{color:var(--royal)}
+.nd .b{margin-top:10px;height:46px;font-size:14px}
+
+/* ticket, tonight, stay */
+html.night .tkt{box-shadow:none}
+html.night .tkt-top{background:linear-gradient(160deg,#252a3b,#151a27);color:var(--t1);box-shadow:inset 0 0 0 1px var(--border)}
+html.night .pcode{font:400 36px/1.1 var(--disp);letter-spacing:.14em}
+html.night .tn{background:linear-gradient(170deg,#1B2030,#10141E);box-shadow:inset 0 0 0 1px var(--border)}
+html.night .tn-in{font:400 62px/1 var(--disp);letter-spacing:0;color:#E7D2A4}
+html.night .tn-go{background:var(--g-btn);color:#15120B;border-radius:14px}
+html.night .tn-a{background:none;box-shadow:inset 0 0 0 1px var(--border);border-radius:14px}
+html.night .fp-seg button.on{background:#D8BC82;color:#15120B}
 html.night .fp-seg button.on sup{background:rgba(0,0,0,.14)}
+
+/* landing */
+html.night .topo{background:radial-gradient(120% 80% at 50% 0%,#222a3f 0%,#121724 55%,#0A0D14 100%)}
+html.night .aura{display:none}
+html.night .topo-l path{stroke:rgba(222,200,150,.14)}
+html.night .vm-f path{fill:#D8BC82;fill-opacity:.2}
+html.night .vm-o path{stroke:#D8BC82;stroke-opacity:.6}
+html.night .vm-s{display:none}
+html.night .topo .eyebrow{background:none;box-shadow:inset 0 0 0 1px var(--border);color:var(--royal);letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+html.night .topo .eyebrow::before{display:none}
+html.night .land-title{font:400 clamp(60px,17vw,92px)/.98 var(--disp);letter-spacing:-.01em}
+html.night .land-title .tt{background:none;color:var(--t1);-webkit-text-fill-color:var(--t1)}
+html.night .land-sub{color:var(--t2)}
+html.night .land .cu{background:none;box-shadow:none}
+html.night .land .dg{font-family:var(--disp);font-weight:400}
+html.night .auth{border:1px solid var(--border)}
+
+html.night .ns.flat{border-top:1px solid var(--sep)}
+html.night .dg{height:1.12em;line-height:1.12;letter-spacing:0}
+html.night .dg>.sl{min-width:.43em}
+html.night .vmark{opacity:.45}
+html.night .b.go{box-shadow:none}
 </style>
 </head>
 <body>
@@ -1452,8 +1544,9 @@ const G={
   async start(){
     intro();
     try{const q=/[?&]night=([01])/.exec(location.search);if(q)sessionStorage.setItem("nye_night",q[1]);
-      const on=sessionStorage.getItem("nye_night")==="1";ROOT.classList.toggle("night",on);if(on)$('meta[name="theme-color"]').content="#0B1220"}catch(_){}
-    const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){this._deep=h;history.replaceState(null,"",location.pathname+location.search)}
+      const on=sessionStorage.getItem("nye_night")==="1";ROOT.classList.toggle("night",on);if(on){$('meta[name="theme-color"]').content="#0A0D14";
+        const t=TABS.findIndex(x=>x[0]==="travel");if(t>=0)TABS.splice(t,1);TABS.find(x=>x[0]==="plan")[1]="Night"}}catch(_){}
+    let h=location.hash.slice(1);if(h==="travel"&&ROOT.classList.contains("night"))h="plan";if(TABS.some(t=>t[0]===h)){this._deep=h;history.replaceState(null,"",location.pathname+location.search)}
     this.session=store("nye_session");this.email=store("nye_email")||"";
     try{const r=await rpc("nye_event",{p_session:this.session});this.ev=r.event||{};this.me=r.me;
       if(this.session&&!this.me){store("nye_session",null);this.session=null}
@@ -1555,6 +1648,7 @@ const G={
     this.view(0);
   },
   go(t){
+    if(t==="travel"&&ROOT.classList.contains("night"))t="plan";
     if(t===this.tab){scrollTo({top:0,behavior:RM()?"auto":"smooth"});return}
     const o=TABS.map(x=>x[0]);const dir=o.indexOf(t)>o.indexOf(this.tab)?1:-1;
     const n=$("#nav");if(n){n.classList.add("snap");requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.remove("snap")))}
@@ -1648,7 +1742,33 @@ const G={
     ${SPONSOR}`;
   },
 
+  /* preview look: Plan and Travel in one list; tap a step for its details */
+  v_night(){
+    const e=this.ev,now=NOW(e.date);let prev=null,cur=-1;
+    const s=(e.schedule||[]).filter(x=>x&&(x.time||x.what)).map(x=>{const t=evTime(e.date,x.time,prev);if(t)prev=t;return {...x,t}});
+    if(s.length&&s[0].t&&now>s[0].t-6*36e5&&now<(prev||0)+4*36e5)s.forEach((x,i)=>{if(x.t&&x.t<=now)cur=i});
+    const legs=(e.transit||[]).filter(x=>x&&x.step),costs=(e.costs||[]).filter(x=>x&&x.what),trains=(e.trains||[]).filter(x=>x&&x.depart);
+    const link=(label,h,cls)=>`<a class="b ${cls||"sec"} full" target="_blank" rel="noopener" href="${esc(h)}">${label}</a>`;
+    const cost=re=>costs.filter(c=>re.test(c.what)).map(c=>`<div class="nr"><span>${esc(c.what)} fare${c.sub?`<small>${esc(c.sub)}</small>`:""}</span><b>${esc(c.cost)}</b></div>`).join("");
+    const leg=l=>`<div class="nr"><span>${esc(l.step)}${l.sub?`<small>${esc(l.sub)}</small>`:""}</span><b>${esc(l.time)}</b></div>`;
+    const detail=w=>{
+      if(/arrive|pregame/i.test(w))return e.address?`<div class="nr"><span>${esc(e.address)}${e.address_notes?`<small>${esc(e.address_notes)}</small>`:""}</span></div>${link("Directions",mapsUrl(e.address))}`:"";
+      if(/leave/i.test(w))return `${legs.filter(l=>/leave/i.test(l.step)).map(leg).join("")}${link("Walk to the station",mapsUrl(STATION))}`;
+      if(/metra/i.test(w))return `${trains.map(t=>`<div class="nr ${/our train/i.test(t.note||"")?"ours":""}"><span>${esc(t.depart)} to ${esc(t.arrive)}${t.note?`<small>${esc(t.note)}</small>`:""}</span></div>`).join("")}${cost(/metra/i)}${e.trains_note?`<p class="fn">${esc(e.trains_note)}</p>`:""}${link("Check Metra's schedule","https://metra.com/train-lines/UP-W")}`;
+      if(/^l\b|brown|red line/i.test(w))return `${legs.filter(l=>/ogilvie|brown|red|wrigley/i.test(l.step)).map(leg).join("")}${cost(/cta|^l\b/i)}`;
+      if(/crawl/i.test(w))return `${e.crawl_checkin?`<div class="nr"><span>Wristbands<small>${esc(e.crawl_checkin)}</small></span></div>`:""}<button class="b sec full" data-go="crawl">Bar crawl details</button>`;
+      if(/uber|home/i.test(w))return `${(e.uber||[]).map(u=>`<div class="nr"><span>${esc(u.ride)}<small>${esc([u.seats,u.total&&u.total+" total"].filter(Boolean).join(" · "))}</small></span><b>${esc(u.each)}</b></div>`).join("")}${e.uber_note?`<p class="fn">${esc(e.uber_note)}</p>`:""}${e.address?link("Open Uber",uberUrl(e.address),"pri"):""}`;
+      return "";
+    };
+    return `<h1 class="lt">The night</h1>
+    ${e.transit_intro?`<p class="nlede">${esc(e.transit_intro)}</p>`:""}
+    <div class="nl">${s.map((x,i)=>{const d=detail(x.what||""),c=cur<0?"":i<cur?"done":i===cur?"now":"",[a,b]=splitT(x.time);
+      const head=`<time>${esc(a)}<small>${esc(b)}</small></time><span class="nx"><b>${esc(x.what)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:""}</span>`;
+      return d?`<section class="cl ns ${c}"><button aria-expanded="false">${head}${IC.chev}</button><div class="cb"><div><div class="nd">${d}</div></div></div></section>`:`<section class="ns flat ${c}">${head}</section>`}).join("")}</div>`;
+  },
+
   v_plan(){
+    if(ROOT.classList.contains("night"))return this.v_night();
     const e=this.ev,s=(e.schedule||[]).filter(x=>x&&(x.time||x.what));
     const ts=[];let prev=null;s.forEach(x=>{const t=evTime(e.date,x.time,prev);ts.push(t);if(t)prev=t});
     const ok=ts.filter(Boolean),now=NOW(e.date);let cur=-1;
