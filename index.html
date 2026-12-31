@@ -993,6 +993,26 @@ html.night .dg>.sl{min-width:.43em}
 html.night .vmark{opacity:.45}
 html.night .b.go{box-shadow:none}
 
+/* activity tab (host) and the note guests see about it */
+.seen{margin:18px 20px 4px;text-align:center;font:500 13px/1.4 var(--sans);color:var(--t2)}
+.lv{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:7px;vertical-align:1px;box-shadow:0 0 0 3px var(--greenbg)}
+.stat.mini{background:var(--soft);box-shadow:none;padding:14px 16px;border-radius:18px}.stat.mini b{font-size:22px;letter-spacing:-.03em;margin-top:4px}.stat.mini>span{min-height:0;margin-bottom:0}
+.hrs{display:flex;gap:2px;height:150px;margin-top:18px;border-bottom:1px solid var(--line2)}
+.hrs button{flex:1;display:flex;align-items:flex-end;justify-content:center;background:none;border:0;padding:0;cursor:pointer;border-radius:6px 6px 0 0}
+.hrs i{display:block;width:100%;max-width:24px;background:var(--royal);border-radius:4px 4px 0 0}
+.hrs button:hover,.hrs button:focus-visible{background:var(--soft)}
+.hrx{display:flex;gap:2px;margin-top:6px}.hrx span{flex:1;min-width:0;display:flex;justify-content:center;white-space:nowrap;font:500 11px var(--alt);color:var(--dim)}
+.bl{margin-top:12px}
+.blr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:7px 0;font-size:14px}
+.bln{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.blv{font-weight:600;font-variant-numeric:tabular-nums}.blv small{font:500 12px var(--alt);color:var(--dim);margin-left:4px}
+.blr>i{grid-column:1/-1;height:6px;border-radius:4px;background:var(--tint2);overflow:hidden}.blr u{display:block;height:100%;background:var(--royal);border-radius:0 4px 4px 0}
+.feed{max-height:560px;overflow-y:auto;margin-top:6px;-webkit-overflow-scrolling:touch}
+button.gr{width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;font-size:14px;text-align:left;color:inherit;cursor:pointer}
+button.gr>span:first-child{overflow-wrap:anywhere}button.gr>span:last-child{flex:none;max-width:62%}button.gr:last-child{border-bottom:0}
+@media(hover:hover){button.gr:hover{background:var(--soft)}}
+.lgl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:7px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.lgl time{color:var(--dim);font:500 12.5px/1.6 var(--alt);font-variant-numeric:tabular-nums}.lgl span{overflow-wrap:anywhere}.lgl.open span{font-weight:600}.lgl.time span,.lgl.leave span,.lgl.back span{color:var(--muted)}.lgl.err span{color:var(--red-ink)}
+
 /* ---------- the walkthrough (show.js) ---------- */
 .sw{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--iv:#F6F0E2;--gd:#E5C98C;--dm:rgba(246,240,226,.72);--dsp:"Instrument Serif","Cormorant Garamond",Georgia,serif;
   position:fixed;inset:0;z-index:400;background:#04060d;color:var(--iv);overflow:hidden;overflow:clip;font:500 16px/1.4 var(--sans);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -1742,7 +1762,7 @@ const G={
   session:null,ev:null,me:null,tab:"today",step:"email",email:"",firstName:"",cooldown:0,
   async start(){
     intro();
-    let h=location.hash.slice(1);h=OLD[h]||h;if(TABS.some(t=>t[0]===h)){this._deep=h;history.replaceState(null,"",location.pathname+location.search)}
+    let h=location.hash.slice(1);h=OLD[h]||h;if(TABS.some(t=>t[0]===h)){this._deep=h;LOG.deep=true;history.replaceState(null,"",location.pathname+location.search)}
     this.session=store("nye_session");this.email=store("nye_email")||"";
     /* with no signal (or a stalled one) open the copy saved on this phone */
     const c=this.saved(),ask=rpc("nye_event",{p_session:this.session});
@@ -1753,14 +1773,14 @@ const G={
       if(c&&e.off){this.ev=c.ev;this.me=c.me;this._snacks=c.sn||null;this._occ=c.oc||null;this._at=c.at;this.offline(true);this.render();ask.then(()=>this.refresh(),()=>{});return}
       $("#app").innerHTML=`<main class="land"><div class="land-hero"><h1 class="q">Can't load right now</h1><p class="qs">${esc(e.message)}</p><div><button class="b pri" onclick="location.reload()">Try again</button></div></div></main>`}
   },
-  render(){document.title=this.ev.title||"New Year's Eve";if(!this.me)return this.landing();if(this._deep){this.tab=this._deep;this._deep=null}this.shell();this.autoShow()},
+  render(){document.title=this.ev.title||"New Year's Eve";if(!this.me)return this.landing();LOG.begin();if(this._deep){this.tab=this._deep;this._deep=null}this.shell();this.autoShow()},
   /* ---------- no signal ---------- */
   saved(){if(!this.session)return null;try{const c=JSON.parse(store("nye_saved")||"null");return c&&c.s===this.session&&c.ev&&c.me?c:null}catch(_){return null}},
   save(){if(this.me&&this.session&&!this._off)store("nye_saved",JSON.stringify({s:this.session,at:this._at,ev:this.ev,me:this.me,sn:this._snacks,oc:this._occ}))},
   prefetch(){if(!this.me)return;const p={p_session:this.session};
     rpc("nye_snacks",p).then(l=>{if(Array.isArray(l)&&!this._snacks){this._snacks=l;this.save()}}).catch(()=>{});
     if(this.ev.floorplan)rpc("nye_spots",p).then(r=>{if(r&&r.spots&&!this._occ){this._occ=r.spots;this.save()}}).catch(()=>{})},
-  offline(on){if(!!this._off===on)return;this._off=on;clearInterval(this._ot);if(on)this._ot=setInterval(()=>this.refresh(),2e4);this.paintOff()},
+  offline(on){if(!!this._off===on)return;this._off=on;LOG.add("net",on?"off":"on");clearInterval(this._ot);if(on)this._ot=setInterval(()=>this.refresh(),2e4);this.paintOff()},
   paintOff(){const o=$("#offl"),t=$("#view .lt");if(!this._off||!t){if(o)o.remove();return}
     const h=`${IC.nosig}<span>Offline. Saved ${esc(new Date(this._at).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}))}</span>`;
     if(o){o.innerHTML=h;return}const n=document.createElement("div");n.id="offl";n.setAttribute("role","status");n.innerHTML=h;t.after(n)},
@@ -1769,7 +1789,7 @@ const G={
   /* the walkthrough plays once per device on the day; ?show=1 forces it, ?show=0 stops it */
   autoShow(){
     if(this._shown)return;const q=/[?&]show=([01])/.exec(location.search),d=Date.parse(`${this.ev.date}T00:00:00-06:00`),n=NOW(this.ev.date);
-    if(q?q[1]==="1":n>=d&&n<d+864e5&&!SHOW.seen()){this._shown=true;SHOW.play(this.ev)}
+    if(q?q[1]==="1":n>=d&&n<d+864e5&&!SHOW.seen()){this._shown=true;SHOW.play(this.ev,{auto:true})}
   },
   /* pick up changes (like the wristband location) when a guest comes back to the page */
   async refresh(){
@@ -1854,7 +1874,7 @@ const G={
   async act(a,btn){
     if(a==="other"){this.step="email";this.swapAuth();return}
     if(a==="resend"){if(Date.now()<this.cooldown){toast("Wait a few seconds, then try again");return}this.cooldown=Date.now()+45000;await this.checkEmail(this.email,true);return}
-    if(a==="signout"){FP.destroy();clearInterval(this._poll);this._occ=null;this._snacks=null;try{await rpc("nye_sign_out",{p_session:this.session})}catch(e){}store("nye_session",null);store("nye_saved",null);this.offline(false);this.session=null;this.me=null;this.step="email";this.tab="today";scrollTo(0,0);await this.start();return}
+    if(a==="signout"){await LOG.end();FP.destroy();clearInterval(this._poll);this._occ=null;this._snacks=null;try{await rpc("nye_sign_out",{p_session:this.session})}catch(e){}store("nye_session",null);store("nye_saved",null);this.offline(false);this.session=null;this.me=null;this.step="email";this.tab="today";scrollTo(0,0);await this.start();return}
     if(a==="copy"){copyBtn(btn,btn.dataset.v);return}
     if(a==="show"){SHOW.arm();SHOW.play(this.ev);return}
     if(a==="edit"){this.rsvp("edit");return}
@@ -1885,7 +1905,7 @@ const G={
     const v=$("#view");FP.destroy();v.innerHTML=this["v_"+this.tab]();v.style.transformOrigin=`50% ${Math.round(scrollY+innerHeight/2)}px`;
     [...v.children].forEach((c,i)=>c.style.setProperty("--i",i));
     v.style.setProperty("--dx",`${(dir||0)*28}px`);v.classList.remove("enter");void v.offsetWidth;v.classList.add("enter");
-    $("#navT").textContent=TITLES[this.tab];
+    $("#navT").textContent=TITLES[this.tab];LOG.tab(TITLES[this.tab]);
     $$(".tabbar [data-tab]").forEach(b=>{const on=b.dataset.tab===this.tab;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
     placePill(!dir);this.paintOff();
     this.bindView(v);startCountdowns(this.ev.date);onScroll();
@@ -1920,7 +1940,7 @@ const G={
     f.onsubmit=async ev=>{ev.preventDefault();const v=$("#r_snack",f).value.trim(),er=$(".err",f),b=$(".b.pri",f);
       if(!v){er.textContent="Type what you will bring.";shake(f);return}
       busy(b,true);
-      try{this.me=await rpc("nye_update_me",{p_session:this.session,p_data:{snack:v}});s.close();this.save();this.paintSnacks();toast("Saved");this.loadSnacks()}
+      try{this.me=await rpc("nye_update_me",{p_session:this.session,p_data:{snack:v}});s.close();this.save();LOG.add("do","Changed snack to "+v);this.paintSnacks();toast("Saved");this.loadSnacks()}
       catch(e){busy(b,false,"Save");er.textContent=e.message}};
   },
 
@@ -2004,6 +2024,7 @@ const G={
     ${custom.map(s=>coll(s.title||"More info",`<p>${esc(s.body)}</p>`)).join("")}
     ${e.faq?coll("Good to know",`<p>${esc(e.faq)}</p>`):""}
     ${phone?`<a class="b sec full txt" href="sms:${esc(phone)}">${IC.msg}<span>Text ${host}</span></a>`:""}
+    <p class="seen">${host} can see your visits, taps and device.</p>
     ${SPONSOR}`;
   },
 
@@ -2076,7 +2097,7 @@ const G={
   },
   async claim(id,air,btn,api){
     if(this._claiming)return;this._claiming=true;busy(btn,true);
-    try{const r=await rpc("nye_claim_spot",{p_session:this.session,p_spot:id,p_air:air});this.apply(r,api);api.refresh();
+    try{const r=await rpc("nye_claim_spot",{p_session:this.session,p_spot:id,p_air:air});LOG.add("do",id?"Claimed "+((FP.spot(this.ev.floorplan,id)||{}).name||"a spot"):"Gave up their spot");this.apply(r,api);api.refresh();
       if(id){api.celebrate(id);toast("Spot claimed");if(navigator.vibrate&&navigator.userActivation?.hasBeenActive!==false)navigator.vibrate(12)}else toast("Spot released");
       if(air)this.view(0)}
     catch(e){toast(e.message);try{this.apply(await rpc("nye_spots",{p_session:this.session}),api);api.refresh()}catch(_){}}
@@ -2217,6 +2238,92 @@ addEventListener("online",()=>{if(mode==="guest")G.refresh()});
 addEventListener("offline",()=>{if(mode==="guest"&&G.me)G.offline(true)});
 if("serviceWorker" in navigator&&(GUEST_HOST||/[?&]sw=1/.test(location.search)))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 setInterval(()=>{if(mode==="guest")G.refresh()},3e5);
+/* =====================================================================
+   ACTIVITY LOG  (host dashboard, Activity tab)
+   Logs visits, tabs, taps and device details for logged-in guests. Never what anyone types, never location.
+   Every entry point is guarded: if logging fails the page carries on.
+   ===================================================================== */
+const LOG=(()=>{
+  const KEY="nye_log",GAP=18e5,now=()=>Date.now();
+  let on=false,cur=null,box={},info={},tab=null,tabAt=0,deep=0,lastIn=0,hid=0,sending=false,ft=0,errs=0;
+  const safe=f=>(...a)=>{try{return f(...a)}catch(_){}};
+  const uid=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
+  const keep=()=>{try{const k=Object.keys(box);if(k.length>12)k.slice(0,k.length-12).forEach(x=>{if(x!==cur)delete box[x]});store(KEY,JSON.stringify({s:G.session,cur,box}))}catch(_){}};
+
+  /* phones do not say which model they are; the screen size narrows it down */
+  const SIZES={"320x568@2":"iPhone SE (1st gen)","375x667@2":"iPhone SE or 8","414x736@3":"iPhone 8 Plus","375x812@3":"iPhone X, 11 Pro, 12 mini or 13 mini","414x896@2":"iPhone XR or 11","414x896@3":"iPhone XS Max or 11 Pro Max","390x844@3":"iPhone 12, 13, 14 or 16e","428x926@3":"iPhone 12/13 Pro Max or 14 Plus","393x852@3":"iPhone 14 Pro, 15, 15 Pro or 16","430x932@3":"iPhone 14/15 Pro Max or 15/16 Plus","402x874@3":"iPhone 16 Pro, 17 or 17 Pro","420x912@3":"iPhone Air","440x956@3":"iPhone 16 or 17 Pro Max"};
+  function device(){
+    const u=navigator.userAgent,s=screen,a=Math.min(s.width,s.height),b=Math.max(s.width,s.height),r=Math.round((devicePixelRatio||1)*100)/100,q=x=>window.matchMedia&&matchMedia(x).matches;
+    const v=(/Version\/(\d+)\.(\d+)/.exec(u)||[]),o=(/OS (\d+)_(\d+)/.exec(u)||[]);
+    let os="";
+    if(/iPhone|iPad/.test(u))os="iOS "+(+v[1]>=26?`${v[1]}.${v[2]}`:o[1]?`${o[1]}.${o[2]}${+o[1]===18&&+o[2]>=6&&!v[1]?" or newer":""}`:"");/* from iOS 26 Safari reports 18 as the system, so the Safari version is the real one */
+    else if(/Android ([\d.]+)/.test(u))os="Android "+RegExp.$1;else if(/Windows/.test(u))os="Windows";else if(/Mac OS X/.test(u))os="macOS";
+    const br=(/(Instagram|FBAN|Snapchat|GSA)/.exec(u)||[])[1],bv=(/(?:CriOS|EdgA?|FxiOS|Firefox|Chrome|Version)\/(\d+)/.exec(u)||[])[1]||"";
+    const app={Instagram:"Instagram app",FBAN:"Facebook app",Snapchat:"Snapchat app",GSA:"Google app"}[br];
+    const c=navigator.connection||{};
+    info={kind:deviceLabel().split(" · ")[0],model:/iPhone/.test(u)?SIZES[`${a}x${b}@${r}`]||"iPhone":deviceLabel().split(" · ")[0],os,br:app||`${deviceLabel().split(" · ")[1]} ${bv}`.trim(),
+      scr:`${s.width} x ${s.height} at ${r}x`,win:`${innerWidth} x ${innerHeight}`,lang:navigator.language||"",tz:(Intl.DateTimeFormat().resolvedOptions()||{}).timeZone||"",
+      look:q("(prefers-color-scheme: dark)")?"Dark":"Light",calm:q("(prefers-reduced-motion: reduce)")?"On":"Off",hs:navigator.standalone||q("(display-mode: standalone)")?"Yes":"No",net:c.effectiveType||""};
+    if(navigator.getBattery)navigator.getBattery().then(safe(x=>{info.bat=`${Math.round(x.level*100)}%${x.charging?", charging":""}`})).catch(()=>{});
+  }
+  const extra=()=>{const n=G.packed().size,t=lines(G.ev&&G.ev.bring_list).length;info.pack=t?`${n} of ${t}`:"";info.shown=SHOW.seen()?"Yes":"No";info.snd=store("nye_snd")==="0"?"Off":store("nye_snd")==="1"?"On":"Not chosen"};
+
+  const add=safe((k,n,d,p)=>{if(!on||!cur)return;const b=box[cur];if(!b||b.e.length>400)return;b.l=now();
+    b.e.push({i:++b.n,t:now(),k,n:String(n||"").slice(0,90),d:d==null?undefined:Math.max(0,Math.round(d)),p:p==null?undefined:Math.round(p)});
+    clearTimeout(ft);ft=setTimeout(flush,3000)});
+
+  /* sends what is waiting, oldest visit first. Anything unsent stays on the phone until there is signal */
+  async function flush(last){
+    if(!on||!G.session||(sending&&!last))return;sending=true;
+    try{extra();keep();/* saved first, in case the page closes mid-send; the server drops repeats */
+      for(const id of Object.keys(box).sort((a,b)=>last?(b===cur)-(a===cur):box[a].l-box[b].l)){
+        const b=box[id],e=b.e.slice(0,100);if(!e.length&&id!==cur){delete box[id];continue}
+        const t=now(),r=await fetch(`${SB_URL}/rest/v1/rpc/nye_log`,{method:"POST",keepalive:true,headers:{apikey:SB_KEY,"Content-Type":"application/json"},
+          body:JSON.stringify({p_session:G.session,p_visit:id,p_info:id===cur?info:b.f||null,p_active:Math.round(b.a),p_ago:Math.max(0,t-b.l),p_events:e.map(({t:x,...y})=>({...y,a:Math.max(0,t-x)}))})});
+        if(r.status>=500)throw 0;
+        const top=e.length?e[e.length-1].i:0;b.e=b.e.filter(x=>x.i>top);if(id!==cur&&!b.e.length)delete box[id];
+      }}catch(_){}finally{sending=false;keep()}
+  }
+
+  const from=()=>{let r="";try{r=document.referrer?new URL(document.referrer).hostname.replace(/^www\./,""):""}catch(_){}
+    if(info.hs==="Yes")return"from the Home Screen";if(LOG.deep)return"from an email link";if(r&&r!==location.hostname)return"from "+r;return""};
+  function visit(why){cur=uid();box[cur]={n:0,a:0,l:now(),f:info,e:[]};add("open",why)}
+  const closeTab=()=>{if(!tab)return;const s=(now()-tabAt)/1000;if(s>=1)add("time",tab,s,deep);tab=null};
+  const openTab=(t,quiet)=>{tab=t;tabAt=now();deep=0;scrolled();if(!quiet)add("tab",t)};
+  const scrolled=()=>{const h=document.documentElement.scrollHeight;deep=Math.max(deep,h<=innerHeight+4?100:Math.min(100,(scrollY+innerHeight)/h*100))};
+
+  const begin=safe(()=>{
+    if(on||!G.me||!G.session)return;on=true;lastIn=now();device();
+    const o=JSON.parse(store(KEY)||"null");box=o&&o.s===G.session&&o.box||{};
+    let c=null;try{c=sessionStorage.getItem(KEY)}catch(_){}
+    if(c&&box[c]&&now()-box[c].l<GAP){cur=c;add("open","again")}else visit(from());
+    try{sessionStorage.setItem(KEY,cur)}catch(_){}
+    if(G._off)add("net","off");
+  });
+  const end=async()=>{if(!on)return;closeTab();add("do","Logged out");clearTimeout(ft);await Promise.race([flush(true),new Promise(r=>setTimeout(r,1500))]);on=false;cur=null;box={};store(KEY,null);try{sessionStorage.removeItem(KEY)}catch(_){}};
+
+  /* what a tap is called in the log: the label on the button, never typed text */
+  const name=el=>{const act=el.dataset.act;if(act==="copy")return"Copy: "+(el.dataset.v||"");
+    if(el.matches(".ckr"))return(el.classList.contains("on")?"Packed: ":"Unpacked: ")+(el.dataset.k||"");
+    const h=el.getAttribute("href")||"",t=(el.getAttribute("aria-label")||(el.querySelector("b")||el).textContent||"").replace(/\s+/g," ").trim();
+    return/^sms:/.test(h)&&!/text/i.test(t)?"Text "+t:/vibance\.co/.test(h)&&!/nye\./.test(h)?"Vibance link":t||"Button"};
+  addEventListener("click",safe(e=>{if(!on||mode!=="guest")return;const el=e.target.closest&&e.target.closest("button,a[href],[role=checkbox],[role=button]");
+    if(!el||el.matches("[data-tab],[data-go]"))return;
+    if(el.matches(".ckr"))setTimeout(safe(()=>add("tap",name(el))),0);else add("tap",name(el))}),true);
+  ["pointerdown","keydown","scroll"].forEach(t=>addEventListener(t,()=>{lastIn=now()},{passive:true,capture:true}));
+  addEventListener("scroll",safe(()=>{if(on&&tab&&!SHOW.live)scrolled()}),{passive:true});
+  document.addEventListener("visibilitychange",safe(()=>{if(!on||mode!=="guest")return;
+    if(document.hidden){hid=now();if(SHOW.live)add("show","left",SHOW.live.tl.time(),SHOW.live.tl.progress()*100);const t=tab;closeTab();add("leave","");tab=null;hid&&(LOG._t=t);clearTimeout(ft);flush(true)}
+    else{const away=now()-hid;lastIn=now();if(away>GAP){visit("again");try{sessionStorage.setItem(KEY,cur)}catch(_){}}else add("back","",away/1000);openTab(LOG._t||TITLES[G.tab],true)}}));
+  addEventListener("error",safe(e=>{if(on&&errs++<5&&e.message)add("err",e.message)}));
+  if(window.matchMedia&&"ontouchstart" in window){const m=matchMedia("(orientation: landscape)");m.addEventListener&&m.addEventListener("change",()=>add("do",m.matches?"Turned the phone sideways":"Turned the phone upright"))}
+  /* active seconds, and a sign of life every 30 seconds for "on the site now" */
+  let beat=0;setInterval(safe(()=>{if(!on||mode!=="guest"||document.hidden||!box[cur]||(now()-lastIn>12e4&&!SHOW.live))return;box[cur].a+=5;box[cur].l=now();if(++beat%6===0)flush()}),5000);
+
+  return{begin,end,add,flush,deep:false,
+    tab:safe(t=>{if(!on||t===tab)return;closeTab();openTab(t)}),
+    show:safe((n,s,p)=>{add("show",n,s,p);if(n!=="start")flush()})};
+})();
 /* ---------- The house in the walkthrough, modelled from photos. Metres; the front door faces +z, the driveway is on -x.
    Vertex: position 3, normal 3, uv 2, colour 3, material, seed, strength. Materials are drawn by the shader in show.js. ---------- */
 const HOUSE=()=>{
@@ -2656,7 +2763,7 @@ const SHOW=(()=>{
   const arm=()=>{if(SND.ok&&!live&&window.gsap&&store("nye_snd")!=="0")SND.set(true,true)};
 
   let live=null;
-  function play(ev,{done}={}){
+  function play(ev,{done,auto}={}){
     if(live||!window.gsap)return done&&done();
     const {hrs,scenes}=script(ev),rm=RM(),root=document.createElement("div");
     const clock=`<svg class="sw-clock" viewBox="0 0 240 240" aria-hidden="true"><circle class="r1" cx="120" cy="120" r="116"/><circle class="r2" cx="120" cy="120" r="106"/><g class="tk">${Array.from({length:60},(_,i)=>`<path d="M120 ${i%5?20:20}V${i%5?25:34}" transform="rotate(${i*6} 120 120)" ${i%5?"":'class="h"'}/>`).join("")}</g><path class="hh" d="M120 128V66"/><path class="mh" d="M120 132V34"/><circle class="pn" cx="120" cy="120" r="5"/></svg>`;
@@ -2736,12 +2843,12 @@ const SHOW=(()=>{
     const vis=()=>{if(document.hidden){tl.pause();SND.stop()}else if(!live.held){lt=performance.now();tl.play()}};
     document.addEventListener("keydown",key);document.addEventListener("visibilitychange",vis);window.addEventListener("resize",size);
     function close(){
-      if(!live)return;const L0=live;live=null;cancelAnimationFrame(L0.raf);g.killTweensOf(tl);tl.pause();SND.end();store("nye_show","1");
+      if(!live)return;const L0=live,w=tl.time(),pc=pos()/END*100;live=null;LOG.show(pc>=94?"done":"skip",w,pc>=94?100:pc);cancelAnimationFrame(L0.raf);g.killTweensOf(tl);tl.pause();SND.end();store("nye_show","1");
       document.removeEventListener("keydown",key);document.removeEventListener("visibilitychange",vis);window.removeEventListener("resize",size);
       ROOT.classList.remove("lock");if(done)done();
       g.to(root,{autoAlpha:0,duration:rm?.01:.55,ease:"power2.inOut",onComplete:()=>{tl.kill();if(en)en.kill();root.remove()}});
     }
-    live={raf:0,held:false,tl,S,D,seek};size();paint();
+    live={raf:0,held:false,tl,S,D,seek};size();paint();LOG.show("start",auto?0:1);
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
     const at=/[?&]at=([\d.]+)/.exec(location.search),go=()=>{if(!live)return;lt=performance.now();live.raf=requestAnimationFrame(frame);if(at){live.held=true;tl.time(+at[1])}else tl.play()};
     (document.fonts&&document.fonts.load?Promise.race([document.fonts.load("400 40px 'Instrument Serif'"),new Promise(r=>setTimeout(r,900))]):Promise.resolve()).then(go,go);
@@ -2787,7 +2894,7 @@ const A={
   },
   render(){
     document.title="Host dashboard";FP.destroy();
-    const tabs=[["overview","Overview"],["guests",`Guests (${this.data.guests.length})`],["sleeping","Sleeping"],["cars","Cars"],["details","Event details"],["email","Email guests"],["setup","Email setup"],["account","Account"]];
+    const tabs=[["overview","Overview"],["activity","Activity"],["guests",`Guests (${this.data.guests.length})`],["sleeping","Sleeping"],["cars","Cars"],["details","Event details"],["email","Email guests"],["setup","Email setup"],["account","Account"]];
     $("#app").innerHTML=`<header class="top wide"><div class="in"><a class="mark" href="#admin">NYE <b>Host</b></a><div class="row"><button class="btn ghost sm" data-a="refresh">Refresh</button><a class="btn ghost sm" href="${GUEST_URL}" target="_blank" rel="noopener">Guest page</a></div></div></header>
     <main class="wrap wide">
       ${this.data.mail.configured?"":`<div class="banner" style="margin-top:18px">Email is not connected yet, so returning guests cannot get login codes and nobody gets emails. Finish <button class="link" data-tab="setup">Email setup</button> before you send the link.</div>`}
@@ -2842,6 +2949,99 @@ const A={
     $("[data-a=copylink]").onclick=()=>copy(this.link(),"Link copied");
     $("[data-a=copyinvite]").onclick=()=>copy(`${s.title||"New Year's Eve"}: pregame at my place, the Wrigleyville bar crawl, and you can stay the night.\n\nRSVP here, just enter your email: ${this.link()}`,"Invite copied");
     const n=$("[data-a=nudge]");if(n)n.onclick=()=>{this.tab="email";this.render();$("#es").value="Reminder: get your bar crawl ticket";$("#em").value=`If you haven't bought your bar crawl ticket yet, the link${s.promo_code?" and promo code are":" is"} on the party page. Once you buy it, open the page and mark it as bought on your RSVP.`};
+  },
+
+  /* ---------- activity ---------- */
+  who(id){const x=this.data.guests.find(g=>g.id===id);return x?x.name:"Removed guest"},
+  dur(s){s=Math.round(s||0);if(s<60)return s+" sec";const m=Math.floor(s/60);if(m<60)return m+" min"+(m<10&&s%60?` ${s%60} sec`:"");return`${Math.floor(m/60)} hr ${m%60} min`},
+  /* one log line in words */
+  said(x){const n=x.n,T={open:n==="again"?"Opened the site again":"Opened the site"+(n?" "+n:""),tab:`Looked at ${n}`,tap:/^(Copy|Packed|Unpacked): /.test(n)?n.replace(/^Copy: /,"Copied ").replace(/^Packed: /,"Checked off ").replace(/^Unpacked: /,"Unchecked "):`Tapped ${n}`,
+      time:`Spent ${this.dur(x.d)} on ${n}, scrolled ${x.p??0}%`,leave:"Left the page",back:`Came back after ${this.dur(x.d)}`,net:n==="off"?"Lost signal":"Got signal back",do:n,err:`Page error: ${n}`,
+      show:n==="start"?(x.d?"Started the walkthrough":"The walkthrough started by itself"):n==="done"?"Finished the walkthrough":n==="left"?`Left during the walkthrough at ${x.p}%`:`Skipped the walkthrough at ${x.p}%`};return T[x.k]||n},
+  /* everything known per guest, joined once per load */
+  folks(){
+    const d=this.actv,now=new Date(d.now),by={},P=Object.fromEntries(d.people.map(p=>[p.g,p]));
+    d.visits.forEach(v=>{const b=by[v.g]=by[v.g]||{n:0,a:0,l:v.l,i:v.i,devs:{}};b.n++;b.a+=v.a;if(!b.devs[v.dev])b.devs[v.dev]=v});
+    return this.data.guests.map(x=>{const b=by[x.id],p=P[x.id]||{},f=d.feed.find(e=>e.g===x.id);
+      return{x,id:x.id,name:x.name,seen:b?b.l:x.last_seen,visits:b?b.n:0,time:b?b.a:0,taps:p.taps||0,shows:p.shows||0,fins:p.fins||0,best:p.best,i:b?b.i:null,devs:b?Object.values(b.devs):[],
+        live:!!b&&now-new Date(b.l)<75e3&&!(f&&f.k==="leave")}});
+  },
+  walk(r){return r.fins?`Finished${r.shows>1?`, ${r.shows} plays`:""}`:r.best!=null?`Stopped at ${r.best}%`:r.shows?"Started":r.i&&r.i.shown==="Yes"?"Saw it earlier":""},
+  bars(rows,unit){const m=Math.max(1,...rows.map(r=>r.v));return rows.length?`<div class="bl">${rows.map(r=>`<div class="blr"><span class="bln">${esc(r.n)}</span><span class="blv">${esc(r.t??r.v)}${r.s?` <small>${esc(r.s)}</small>`:""}</span><i aria-hidden="true"><u style="width:${Math.max(1.5,r.v/m*100)}%"></u></i></div>`).join("")}</div>`:`<div class="empty" style="margin-top:12px">${unit||"Nothing logged yet."}</div>`},
+  ppl:n=>`${n} ${n===1?"person":"people"}`,
+  t_activity(){
+    const d=this.actv;if(!d)return`<section class="card" style="margin-top:0"><div class="empty">Loading activity.</div></section>`;
+    const F=this._folks=this.folks(),live=F.filter(r=>r.live),day=new Date(d.now);day.setHours(0,0,0,0);
+    const today=new Set(d.visits.filter(v=>new Date(v.l)>=day).map(v=>v.g)),sum=k=>F.reduce((t,r)=>t+r[k],0);
+    const top=(k,f)=>{const r=[...F].sort((a,b)=>b[k]-a[k])[0];return r&&r[k]>0?[r,f(r[k])]:null};
+    const late=d.visits.map(v=>({v,h:new Date(v.s).getHours()+new Date(v.s).getMinutes()/60})),clk=v=>new Date(v.s).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+    const owl=late.filter(o=>o.h<5).sort((a,b)=>b.h-a.h)[0],lark=late.filter(o=>o.h>=5&&o.h<12).sort((a,b)=>a.h-b.h)[0];
+    const best=[["Most visits",top("visits",n=>`${n} visits`)],["Most time on the page",top("time",n=>this.dur(n))],["Most taps",top("taps",n=>`${n} taps`)],["Most walkthrough plays",top("shows",n=>`${n} ${n===1?"play":"plays"}`)],
+      ["Up latest",owl&&[{id:owl.v.g,name:this.who(owl.v.g)},clk(owl.v)]],["Up earliest",lark&&[{id:lark.v.g,name:this.who(lark.v.g)},clk(lark.v)]]].filter(b=>b[1]);
+    const quiet=F.filter(r=>!today.has(r.id)&&!(r.x.last_seen&&new Date(r.x.last_seen)>=day));
+    const tally=k=>{const c={};F.forEach(r=>r.devs.forEach(v=>{const t=v.i[k];if(t)c[t]=(c[t]||0)+1}));return Object.entries(c).map(([n,v])=>({n,v})).sort((a,b)=>b.v-a.v)};
+    const {k,d:dir}=this.asort,rows=[...F].sort((a,b)=>{const A1=k==="name"?a.name:k==="seen"?+new Date(a.seen||0):k==="walk"?(a.fins?101+a.shows:a.best??-1):k==="model"?(a.i&&a.i.model)||"":a[k],B1=k==="name"?b.name:k==="seen"?+new Date(b.seen||0):k==="walk"?(b.fins?101+b.shows:b.best??-1):k==="model"?(b.i&&b.i.model)||"":b[k];return(typeof A1==="string"?A1.localeCompare(B1):A1-B1)*dir});
+    const cols=[["name","Guest"],["seen","Last seen"],["visits","Visits"],["time","Time"],["taps","Taps"],["walk","Walkthrough"],["model","Likely device"]];
+    /* last 24 hours, one column an hour */
+    const H=[],h0=new Date(d.now);h0.setMinutes(0,0,0);for(let i=23;i>=0;i--){const t=new Date(h0-i*36e5),r=d.hours.find(o=>+new Date(o.h)===+t)||{g:0,v:0,t:0};H.push({g:r.g,v:r.v,t2:r.t,t})}
+    const mx=Math.max(1,...H.map(o=>o.g)),hl=t=>t.toLocaleTimeString("en-US",{hour:"numeric"});this._H=H;
+    const peak=H.reduce((a,b)=>b.g>a.g?b:a,H[0]);this._rest=peak.g?`Busiest: ${hl(peak.t)}, ${this.ppl(peak.g)}`:"Nothing logged yet";
+    return`<div class="stats">
+      <div class="stat"><b>${live.length}</b><span>${live.length?`<i class="lv"></i>On the site now: ${esc(live.map(r=>r.name.split(" ")[0]).join(", "))}`:"On the site now"}</span></div>
+      <div class="stat"><b>${F.length-quiet.length}<span style="font-size:22px;color:var(--dim)"> / ${F.length}</span></b><span>Guests here today</span></div>
+      <div class="stat"><b>${d.visits.length}</b><span>Visits</span></div>
+      <div class="stat"><b>${sum("taps")}</b><span>Taps</span></div>
+      <div class="stat"><b style="font-size:24px">${this.dur(sum("time"))}</b><span>Total time on the page</span></div>
+      <div class="stat"><b>${F.filter(r=>r.fins).length}</b><span>Finished the walkthrough</span></div></div>
+    <section class="card"><div class="between"><h3 class="h3">Guests by hour, last 24 hours</h3><span class="small muted" id="hr" aria-live="polite">${esc(this._rest)}</span></div>
+      <div class="hrs" role="group" aria-label="Guests on the site each hour">${H.map((o,i)=>`<button data-h="${i}" aria-label="${hl(o.t)}: ${this.ppl(o.g)}, ${o.v} visits, ${o.t2} taps"><i style="height:${o.g?Math.max(4,o.g/mx*100):0}%"></i></button>`).join("")}</div>
+      <div class="hrx" aria-hidden="true">${H.map((o,i)=>`<span>${i%4===3?hl(o.t):""}</span>`).join("")}</div></section>
+    <section class="card"><div class="between"><h3 class="h3">Every guest</h3><button class="btn ghost sm" data-a="actcsv">Download full log</button></div>
+      <div class="scroll" style="margin-top:8px"><table><thead><tr>${cols.map(([c,l])=>`<th data-as="${c}">${l}${k===c?(dir>0?" ↑":" ↓"):""}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr data-id="${r.id}" tabindex="0"><td>${r.live?`<i class="lv"></i>`:""}<b>${esc(r.name)}</b></td><td class="${r.live?"":"dim"}">${r.live?"On now":ago(r.seen)}</td><td>${r.visits||'<span class="dim">0</span>'}</td><td>${r.time?this.dur(r.time):'<span class="dim">0</span>'}</td><td>${r.taps||'<span class="dim">0</span>'}</td><td>${esc(this.walk(r))||'<span class="dim">None logged</span>'}</td><td>${r.i?esc(r.i.model):`<span class="dim">${esc((r.x.device_list[0]||{}).label||"None")}</span>`}</td></tr>`).join("")}</tbody></table></div>
+      <p class="small dim" style="margin:12px 0 0">Logging started Dec 31. Select a guest to see everything they did.</p></section>
+    <div class="cols" style="margin-top:16px">
+      <section class="card"><h3 class="h3">Live feed</h3><div class="feed" id="feed">${d.feed.length?d.feed.map(e=>`<button class="gr" data-id="${e.g}"><span><b>${esc(this.who(e.g))}</b> ${esc(this.low(this.said(e)))}</span><span class="dim small">${ago(e.at)}</span></button>`).join(""):`<div class="empty" style="margin-top:12px">Nothing logged yet.</div>`}</div></section>
+      <section class="card"><h3 class="h3">Records</h3>${best.map(([l,[r,v]])=>`<button class="gr rec" data-id="${r.id}"><span class="dim">${l}</span><span><b>${esc(r.name)}</b> ${esc(v)}</span></button>`).join("")||`<div class="empty" style="margin-top:12px">Nothing logged yet.</div>`}
+        <div class="l" style="margin-top:22px">Not on the site today (${quiet.length})</div><p class="small" style="margin:0">${quiet.length?quiet.map(r=>esc(r.name)).join(", "):"Everyone has opened it."}</p></section>
+      <section class="card"><h3 class="h3">Most tapped</h3>${this.bars(d.taps.slice(0,15).map(t=>({n:this.said({k:"tap",n:t.n}).replace(/^Tapped /,""),v:t.c,s:this.ppl(t.g)})))}</section>
+      <section class="card"><h3 class="h3">Time on each tab</h3>${this.bars([...d.tabs].sort((a,b)=>b.s-a.s).map(t=>({n:t.n,v:t.s,t:this.dur(t.s),s:this.ppl(t.g)})))}</section>
+      <section class="card"><h3 class="h3">Likely devices</h3>${this.bars(tally("model"))}</section>
+      <section class="card"><h3 class="h3">Software</h3>${this.bars(tally("os"))}${tally("br").length?`<div class="l" style="margin-top:22px">Browser</div>${this.bars(tally("br"))}`:""}</section>
+    </div>`;
+  },
+  low:s=>/^(Opened|Looked|Tapped|Copied|Checked|Unchecked|Spent|Left|Came|Lost|Got|Started|Finished|Skipped|Changed|Claimed|Gave|Turned|Logged)\b/.test(s)?s[0].toLowerCase()+s.slice(1):s,
+  asort:{k:"seen",d:-1},
+  async loadActivity(){this.actv=await rpc("nye_admin_activity",{p_session:this.session});if(this.tab==="activity"&&$("#tb")){const f=$("#feed"),y=f?f.scrollTop:0,x=$("#tb .scroll")?.scrollLeft||0;$("#tb").innerHTML=this.t_activity();this.wireActivity();if(y)$("#feed").scrollTop=y;if(x)$("#tb .scroll").scrollLeft=x}},
+  b_activity(){
+    if(this.actv)this.wireActivity();this.loadActivity().catch(e=>this.fail(e));clearInterval(this._ai);
+    this._ai=setInterval(()=>{if(this.tab!=="activity"||!this.session){clearInterval(this._ai);return}if(!document.hidden&&!$("#layer").children.length&&!this._hov)this.loadActivity().catch(()=>{})},15000);
+  },
+  wireActivity(){
+    const tb=$("#tb"),say=$("#hr");this._hov=false;
+    $$("[data-h]",tb).forEach(b=>{const o=this._H[+b.dataset.h],on=()=>{this._hov=true;say.textContent=`${o.t.toLocaleTimeString("en-US",{hour:"numeric"})}: ${this.ppl(o.g)}, ${o.v} ${o.v===1?"visit":"visits"}, ${o.t2} taps`},off=()=>{this._hov=false;say.textContent=this._rest};b.onmouseenter=b.onfocus=b.onclick=on;b.onmouseleave=b.onblur=off});
+    $$("[data-as]",tb).forEach(th=>th.onclick=()=>{const k=th.dataset.as,s=this.asort;this.asort=s.k===k?{k,d:-s.d}:{k,d:k==="name"||k==="model"?1:-1};const x=$(".scroll",tb).scrollLeft;tb.innerHTML=this.t_activity();this.wireActivity();$(".scroll",tb).scrollLeft=x});
+    $$("[data-id]",tb).forEach(b=>{b.onclick=()=>this.openActivity(b.dataset.id);if(b.tagName==="TR")b.onkeydown=e=>{if(e.key==="Enter")this.openActivity(b.dataset.id)}});
+    const c=$("[data-a=actcsv]",tb);if(c)c.onclick=async()=>{c.disabled=true;try{const l=await rpc("nye_admin_activity_log",{p_session:this.session}),E=Object.fromEntries(this.data.guests.map(g=>[g.id,g.email]));
+      this.csv(l.map(e=>({time:new Date(e.at).toLocaleString("en-US"),guest:this.who(e.g),email:E[e.g],what:this.said(e),kind:e.k,detail:e.n,seconds:e.d,percent:e.p,visit:e.v})),["time","guest","email","what","kind","detail","seconds","percent","visit"],"nye-activity.csv")}catch(e){this.fail(e)}c.disabled=false};
+  },
+  async openActivity(id){
+    const x=this.data.guests.find(g=>g.id===id);if(!x)return;let log;
+    try{if(!this.actv)this.actv=await rpc("nye_admin_activity",{p_session:this.session});log=await rpc("nye_admin_activity_log",{p_session:this.session,p_guest:id})}catch(e){return this.fail(e)}
+    const r=this.folks().find(f=>f.id===id),vs=this.actv.visits.filter(v=>v.g===id),fmt=t=>new Date(t).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+    const tabs={},taps={};log.forEach(e=>{if(e.k==="time")tabs[e.n]=(tabs[e.n]||0)+(e.d||0);if(e.k==="tap"){const n=this.said(e).replace(/^Tapped /,"");taps[n]=(taps[n]||0)+1}});
+    const K=[["model","Likely model"],["os","Software"],["br","Browser"],["scr","Screen"],["win","Window"],["look","Appearance"],["bat","Battery"],["net","Connection"],["lang","Language"],["tz","Time zone"],["hs","On Home Screen"],["calm","Reduce Motion"],["snd","Walkthrough sound"],["pack","Packed"]];
+    /* logins and the RSVP were saved before the log existed */
+    const hist=[...log.map(e=>({at:e.at,s:this.said(e),k:e.k})),...x.device_list.map(v=>({at:v.created_at,s:`Logged in on ${v.label||"a device"}`,k:"open"})),{at:x.created_at,s:"RSVPed",k:"open"}].sort((a,b)=>new Date(b.at)-new Date(a.at));
+    let day="";const line=e=>{const t=new Date(e.at),dd=t.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"}),h=dd!==day?`<div class="l" style="margin-top:20px">${dd}</div>`:"";day=dd;return`${h}<div class="lgl ${e.k}"><time>${t.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",second:"2-digit"})}</time><span>${esc(e.s)}</span></div>`};
+    const list=o=>Object.entries(o).map(([n,v])=>({n,v})).sort((a,b)=>b.v-a.v);
+    const w=drawer(`<div class="between"><h3>${esc(x.name)}</h3><button class="btn ghost sm" data-close>Close</button></div>
+      <p class="small muted" style="margin:6px 0 0">${r.live?`<i class="lv"></i>On the site now`:`Last seen ${ago(r.seen)}`}</p>
+      <div class="stats" style="margin-top:16px;grid-template-columns:repeat(2,minmax(0,1fr))">${[["Visits",r.visits],["Taps",r.taps],["Time on the page",r.time?this.dur(r.time):"0"],["Walkthrough",this.walk(r)||"None logged"]].map(([l,v])=>`<div class="stat mini"><b>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>
+      ${r.devs.map((v,i)=>`<div class="l" style="margin-top:24px">${r.devs.length>1?`Device ${i+1}`:"Device"}</div><dl class="kv">${K.filter(([k])=>v.i[k]).map(([k,l])=>`<dt>${l}</dt><dd>${esc(v.i[k])}</dd>`).join("")}<dt>Last used</dt><dd>${fmt(v.l)}</dd></dl>`).join("")||`<div class="l" style="margin-top:24px">Devices</div>${x.device_list.map(v=>`<div class="gr"><span>${esc(v.label||"Device")}</span><span class="dim small">Active ${ago(v.last_seen)}</span></div>`).join("")||`<div class="empty">Not logged in on any device.</div>`}`}
+      ${vs.length?`<div class="l" style="margin-top:24px">Time on each tab</div>${this.bars(list(tabs).map(t=>({...t,t:this.dur(t.v)})))}<div class="l" style="margin-top:24px">What they tap</div>${this.bars(list(taps).slice(0,12))}`:""}
+      <div class="l" style="margin-top:24px">Everything, newest first</div>${hist.slice(0,1500).map(line).join("")}
+      <button class="btn ghost block" style="margin-top:22px" id="ge">Edit guest</button>`);
+    $("#ge",w).onclick=()=>{closeLayer();this.openGuest(id)};
   },
 
   t_guests(){
@@ -2905,13 +3105,14 @@ const A={
       <p class="small muted" style="margin:6px 0 0">RSVPed ${new Date(x.created_at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})} · Updated ${ago(x.updated_at)}</p>
       ${rsvpForm(x,{admin:true,plan:this.data.settings.floorplan})}
       <button class="btn block" style="margin-top:18px" id="gs">Save changes</button>
+      <button class="btn ghost block" style="margin-top:10px" id="gact">See activity</button>
       <div class="l" style="margin-top:28px">Devices (${x.devices})</div>
       ${x.device_list.length?x.device_list.map(v=>`<div class="gr"><span>${esc(v.label||"Device")}</span><span class="dim small">Active ${ago(v.last_seen)}</span></div>`).join(""):`<div class="empty">Not logged in on any device.</div>`}
       ${x.devices?`<button class="btn ghost sm" style="margin-top:12px" id="gso">Log out all devices</button>`:""}
       <div class="l" style="margin-top:28px">Remove guest</div>
-      <p class="small muted" style="margin:0 0 10px">Deletes their RSVP, car details, devices, and login codes. If they come back, they start fresh like they were never here.</p>
+      <p class="small muted" style="margin:0 0 10px">Deletes their RSVP, car details, devices, activity, and login codes. If they come back, they start fresh like they were never here.</p>
       <button class="btn danger" id="gr">Remove ${esc(x.name.split(" ")[0])} completely</button>`);
-    const form=$("form.rsvp",d);wireForm(form);
+    const form=$("form.rsvp",d);wireForm(form);$("#gact",d).onclick=()=>{closeLayer();this.openActivity(x.id)};
     $("#gs",d).onclick=async()=>{const err=$("[data-err]",form);err.textContent="";const v=readForm(form,true);
       if(!v.name){err.textContent="Name is required.";return}
       try{const r=await rpc("nye_admin_update_guest",{p_session:this.session,p_id:x.id,p_data:v});Object.assign(x,r);closeLayer();this.render();toast("Guest updated")}catch(e){err.textContent=e.message}};
