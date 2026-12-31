@@ -592,7 +592,7 @@ html.lock .view{transform:scale(.965);opacity:.85}
 .wide{max-width:1180px}
 .top{position:sticky;top:0;z-index:20;background:rgba(242,248,255,.8);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);box-shadow:0 1px 0 rgba(220,231,245,.9);padding-top:var(--sat)}
 .top .in{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.top.wide .in{max-width:1180px}
+.top.wide{max-width:none}.top.wide .in{max-width:1180px}
 .top .btn.sm{background:var(--white);box-shadow:var(--sh1),inset 0 0 0 1px var(--sep)}
 .mark{display:inline-flex;align-items:center;gap:8px;font:700 16px var(--disp);letter-spacing:-.02em;color:var(--ink);text-decoration:none;white-space:nowrap}
 .mark::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px var(--tint3)}
@@ -2278,7 +2278,7 @@ const LOG=(()=>{
     try{extra();keep();/* saved first, in case the page closes mid-send; the server drops repeats */
       for(const id of Object.keys(box).sort((a,b)=>last?(b===cur)-(a===cur):box[a].l-box[b].l)){
         const b=box[id],e=b.e.slice(0,100);if(!e.length&&id!==cur){delete box[id];continue}
-        const t=now(),r=await fetch(`${SB_URL}/rest/v1/rpc/nye_log`,{method:"POST",keepalive:true,headers:{apikey:SB_KEY,"Content-Type":"application/json"},
+        const t=now(),r=await fetch(`${SB_URL}/rest/v1/rpc/nye_log`,{method:"POST",keepalive:!!last,headers:{apikey:SB_KEY,"Content-Type":"application/json"},
           body:JSON.stringify({p_session:G.session,p_visit:id,p_info:id===cur?info:b.f||null,p_active:Math.round(b.a),p_ago:Math.max(0,t-b.l),p_events:e.map(({t:x,...y})=>({...y,a:Math.max(0,t-x)}))})});
         if(r.status>=500)throw 0;
         const top=e.length?e[e.length-1].i:0;b.e=b.e.filter(x=>x.i>top);if(id!==cur&&!b.e.length)delete box[id];
@@ -2958,12 +2958,15 @@ const A={
   said(x){const n=x.n,T={open:n==="again"?"Opened the site again":"Opened the site"+(n?" "+n:""),tab:`Looked at ${n}`,tap:/^(Copy|Packed|Unpacked): /.test(n)?n.replace(/^Copy: /,"Copied ").replace(/^Packed: /,"Checked off ").replace(/^Unpacked: /,"Unchecked "):`Tapped ${n}`,
       time:`Spent ${this.dur(x.d)} on ${n}, scrolled ${x.p??0}%`,leave:"Left the page",back:`Came back after ${this.dur(x.d)}`,net:n==="off"?"Lost signal":"Got signal back",do:n,err:`Page error: ${n}`,
       show:n==="start"?(x.d?"Started the walkthrough":"The walkthrough started by itself"):n==="done"?"Finished the walkthrough":n==="left"?`Left during the walkthrough at ${x.p}%`:`Skipped the walkthrough at ${x.p}%`};return T[x.k]||n},
+  /* what was saved before the log existed: the RSVP, every login still active, and the last change */
+  past(x){const c=+new Date(x.created_at),L=[...x.device_list].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)),f=L[0]&&Math.abs(new Date(L[0].created_at)-c)<12e4?L.shift():null,o=[{at:x.created_at,s:`RSVPed${f?` on ${f.label||"a device"}`:""}`}];
+    L.forEach(v=>o.push({at:v.created_at,s:`Logged in on ${v.label||"a device"}`}));if(new Date(x.updated_at)-c>6e4)o.push({at:x.updated_at,s:"Had an RSVP or spot change"});return o.map(e=>({...e,g:x.id,k:"open"}))},
   /* everything known per guest, joined once per load */
   folks(){
     const d=this.actv,now=new Date(d.now),by={},P=Object.fromEntries(d.people.map(p=>[p.g,p]));
     d.visits.forEach(v=>{const b=by[v.g]=by[v.g]||{n:0,a:0,l:v.l,i:v.i,devs:{}};b.n++;b.a+=v.a;if(!b.devs[v.dev])b.devs[v.dev]=v});
     return this.data.guests.map(x=>{const b=by[x.id],p=P[x.id]||{},f=d.feed.find(e=>e.g===x.id);
-      return{x,id:x.id,name:x.name,seen:b?b.l:x.last_seen,visits:b?b.n:0,time:b?b.a:0,taps:p.taps||0,shows:p.shows||0,fins:p.fins||0,best:p.best,i:b?b.i:null,devs:b?Object.values(b.devs):[],
+      return{x,id:x.id,name:x.name,rsvp:+new Date(x.created_at),logins:x.device_list.length,seen:b?b.l:x.last_seen,visits:b?b.n:0,time:b?b.a:0,taps:p.taps||0,shows:p.shows||0,fins:p.fins||0,best:p.best,i:b?b.i:null,devs:b?Object.values(b.devs):[],
         live:!!b&&now-new Date(b.l)<75e3&&!(f&&f.k==="leave")}});
   },
   walk(r){return r.fins?`Finished${r.shows>1?`, ${r.shows} plays`:""}`:r.best!=null?`Stopped at ${r.best}%`:r.shows?"Started":r.i&&r.i.shown==="Yes"?"Saw it earlier":""},
@@ -2981,35 +2984,53 @@ const A={
     const quiet=F.filter(r=>!today.has(r.id)&&!(r.x.last_seen&&new Date(r.x.last_seen)>=day));
     const tally=k=>{const c={};F.forEach(r=>r.devs.forEach(v=>{const t=v.i[k];if(t)c[t]=(c[t]||0)+1}));return Object.entries(c).map(([n,v])=>({n,v})).sort((a,b)=>b.v-a.v)};
     const {k,d:dir}=this.asort,rows=[...F].sort((a,b)=>{const A1=k==="name"?a.name:k==="seen"?+new Date(a.seen||0):k==="walk"?(a.fins?101+a.shows:a.best??-1):k==="model"?(a.i&&a.i.model)||"":a[k],B1=k==="name"?b.name:k==="seen"?+new Date(b.seen||0):k==="walk"?(b.fins?101+b.shows:b.best??-1):k==="model"?(b.i&&b.i.model)||"":b[k];return(typeof A1==="string"?A1.localeCompare(B1):A1-B1)*dir});
-    const cols=[["name","Guest"],["seen","Last seen"],["visits","Visits"],["time","Time"],["taps","Taps"],["walk","Walkthrough"],["model","Likely device"]];
-    /* last 24 hours, one column an hour */
-    const H=[],h0=new Date(d.now);h0.setMinutes(0,0,0);for(let i=23;i>=0;i--){const t=new Date(h0-i*36e5),r=d.hours.find(o=>+new Date(o.h)===+t)||{g:0,v:0,t:0};H.push({g:r.g,v:r.v,t2:r.t,t})}
-    const mx=Math.max(1,...H.map(o=>o.g)),hl=t=>t.toLocaleTimeString("en-US",{hour:"numeric"});this._H=H;
-    const peak=H.reduce((a,b)=>b.g>a.g?b:a,H[0]);this._rest=peak.g?`Busiest: ${hl(peak.t)}, ${this.ppl(peak.g)}`:"Nothing logged yet";
+    const cols=[["name","Guest"],["rsvp","RSVPed"],["logins","Logins"],["seen","Last seen"],["visits","Visits"],["time","Time"],["taps","Taps"],["walk","Walkthrough"],["model","Likely device"]];
+    const C=this.chart(d,F),mx=Math.max(1,...C.c.map(o=>o.n)),st=Math.ceil(C.c.length/6),pk=C.c.reduce((a,b)=>b.n>a.n?b:a,C.c[0]);this._H=C.c;this._rest=pk&&pk.n?`Busiest: ${pk.tip}`:"Nothing yet";
+    const past=this.data.guests.flatMap(x=>this.past(x)),feed=[...d.feed.map(e=>({at:e.at,g:e.g,s:this.said(e)})),...past].sort((a,b)=>new Date(b.at)-new Date(a.at));
+    const byR=[...F].sort((a,b)=>a.rsvp-b.rsvp),day1=r=>new Date(r.rsvp).toLocaleDateString("en-US",{month:"short",day:"numeric"});
+    if(byR.length)best.unshift(["First to RSVP",[byR[0],day1(byR[0])]],["Last to RSVP",[byR[byR.length-1],day1(byR[byR.length-1])]]);
+    const ml=top("logins",n=>`${n} logins`);if(ml&&ml[0].logins>1)best.push(["Most logins",ml]);
+    const labs={};this.data.guests.forEach(x=>x.device_list.forEach(v=>{const l=v.label||"Device";labs[l]=(labs[l]||0)+1}));
+    const on=F.filter(r=>r.visits).length,t0=d.since?new Date(d.since).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Dec 31";
     return`<div class="stats">
       <div class="stat"><b>${live.length}</b><span>${live.length?`<i class="lv"></i>On the site now: ${esc(live.map(r=>r.name.split(" ")[0]).join(", "))}`:"On the site now"}</span></div>
       <div class="stat"><b>${F.length-quiet.length}<span style="font-size:22px;color:var(--dim)"> / ${F.length}</span></b><span>Guests here today</span></div>
-      <div class="stat"><b>${d.visits.length}</b><span>Visits</span></div>
+      <div class="stat"><b>${d.opens.reduce((t,o)=>t+o.n,0)}</b><span>Site opens since Dec 24</span></div>
       <div class="stat"><b>${sum("taps")}</b><span>Taps</span></div>
       <div class="stat"><b style="font-size:24px">${this.dur(sum("time"))}</b><span>Total time on the page</span></div>
       <div class="stat"><b>${F.filter(r=>r.fins).length}</b><span>Finished the walkthrough</span></div></div>
-    <section class="card"><div class="between"><h3 class="h3">Guests by hour, last 24 hours</h3><span class="small muted" id="hr" aria-live="polite">${esc(this._rest)}</span></div>
-      <div class="hrs" role="group" aria-label="Guests on the site each hour">${H.map((o,i)=>`<button data-h="${i}" aria-label="${hl(o.t)}: ${this.ppl(o.g)}, ${o.v} visits, ${o.t2} taps"><i style="height:${o.g?Math.max(4,o.g/mx*100):0}%"></i></button>`).join("")}</div>
-      <div class="hrx" aria-hidden="true">${H.map((o,i)=>`<span>${i%4===3?hl(o.t):""}</span>`).join("")}</div></section>
+    <section class="card"><div class="between"><h3 class="h3">${C.t}</h3><div class="chips">${[["day","24 hours"],["week","By day"],["all","Logins since Dec 7"]].map(([k,l])=>`<button class="chip ${this.cm===k?"on":""}" data-cm="${k}">${l}</button>`).join("")}</div></div>
+      <p class="small muted" id="hr" aria-live="polite" style="margin:10px 0 0">${esc(this._rest)}</p>
+      <div class="hrs" role="group" aria-label="${C.t}">${C.c.map((o,i)=>`<button data-h="${i}" aria-label="${esc(o.tip)}"><i style="height:${o.n?Math.max(4,o.n/mx*100):0}%"></i></button>`).join("")}</div>
+      <div class="hrx" aria-hidden="true">${C.c.map((o,i)=>`<span>${(C.c.length-1-i)%st===0?o.l:""}</span>`).join("")}</div>
+      <p class="small dim" style="margin:12px 0 0">${C.note}</p></section>
     <section class="card"><div class="between"><h3 class="h3">Every guest</h3><button class="btn ghost sm" data-a="actcsv">Download full log</button></div>
-      <div class="scroll" style="margin-top:8px"><table><thead><tr>${cols.map(([c,l])=>`<th data-as="${c}">${l}${k===c?(dir>0?" ↑":" ↓"):""}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr data-id="${r.id}" tabindex="0"><td>${r.live?`<i class="lv"></i>`:""}<b>${esc(r.name)}</b></td><td class="${r.live?"":"dim"}">${r.live?"On now":ago(r.seen)}</td><td>${r.visits||'<span class="dim">0</span>'}</td><td>${r.time?this.dur(r.time):'<span class="dim">0</span>'}</td><td>${r.taps||'<span class="dim">0</span>'}</td><td>${esc(this.walk(r))||'<span class="dim">None logged</span>'}</td><td>${r.i?esc(r.i.model):`<span class="dim">${esc((r.x.device_list[0]||{}).label||"None")}</span>`}</td></tr>`).join("")}</tbody></table></div>
-      <p class="small dim" style="margin:12px 0 0">Logging started Dec 31. Select a guest to see everything they did.</p></section>
+      <p class="small dim" style="margin:8px 0 0">RSVPs and logins go back to Dec 7. Visits, time and taps started ${t0} and fill in at each guest's next visit. ${on} of ${F.length} so far.</p>
+      <div class="scroll" style="margin-top:8px"><table><thead><tr>${cols.map(([c,l])=>`<th data-as="${c}">${l}${k===c?(dir>0?" ↑":" ↓"):""}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr data-id="${r.id}" tabindex="0"><td>${r.live?`<i class="lv"></i>`:""}<b>${esc(r.name)}</b></td><td>${day1(r)}</td><td>${r.logins}</td><td class="${r.live?"":"dim"}">${r.live?"On now":ago(r.seen)}</td>${r.visits?`<td>${r.visits}</td><td>${this.dur(r.time)}</td><td>${r.taps}</td><td>${esc(this.walk(r))||'<span class="dim">Not yet</span>'}</td>`:`<td colspan="4" class="dim">Fills in at their next visit</td>`}<td>${r.i?esc(r.i.model):`<span class="dim">${esc((r.x.device_list[0]||{}).label||"None")}</span>`}</td></tr>`).join("")}</tbody></table></div></section>
     <div class="cols" style="margin-top:16px">
-      <section class="card"><h3 class="h3">Live feed</h3><div class="feed" id="feed">${d.feed.length?d.feed.map(e=>`<button class="gr" data-id="${e.g}"><span><b>${esc(this.who(e.g))}</b> ${esc(this.low(this.said(e)))}</span><span class="dim small">${ago(e.at)}</span></button>`).join(""):`<div class="empty" style="margin-top:12px">Nothing logged yet.</div>`}</div></section>
+      <section class="card"><h3 class="h3">Live feed</h3><p class="small dim" style="margin:4px 0 0">Everything since the first RSVP</p><div class="feed" id="feed">${feed.map(e=>`<button class="gr" data-id="${e.g}"><span><b>${esc(this.who(e.g))}</b> ${esc(this.low(e.s))}</span><span class="dim small">${ago(e.at)}</span></button>`).join("")||`<div class="empty" style="margin-top:12px">Nothing logged yet.</div>`}</div></section>
       <section class="card"><h3 class="h3">Records</h3>${best.map(([l,[r,v]])=>`<button class="gr rec" data-id="${r.id}"><span class="dim">${l}</span><span><b>${esc(r.name)}</b> ${esc(v)}</span></button>`).join("")||`<div class="empty" style="margin-top:12px">Nothing logged yet.</div>`}
         <div class="l" style="margin-top:22px">Not on the site today (${quiet.length})</div><p class="small" style="margin:0">${quiet.length?quiet.map(r=>esc(r.name)).join(", "):"Everyone has opened it."}</p></section>
       <section class="card"><h3 class="h3">Most tapped</h3>${this.bars(d.taps.slice(0,15).map(t=>({n:this.said({k:"tap",n:t.n}).replace(/^Tapped /,""),v:t.c,s:this.ppl(t.g)})))}</section>
       <section class="card"><h3 class="h3">Time on each tab</h3>${this.bars([...d.tabs].sort((a,b)=>b.s-a.s).map(t=>({n:t.n,v:t.s,t:this.dur(t.s),s:this.ppl(t.g)})))}</section>
-      <section class="card"><h3 class="h3">Likely devices</h3>${this.bars(tally("model"))}</section>
-      <section class="card"><h3 class="h3">Software</h3>${this.bars(tally("os"))}${tally("br").length?`<div class="l" style="margin-top:22px">Browser</div>${this.bars(tally("br"))}`:""}</section>
+      <section class="card"><h3 class="h3">Likely devices</h3>${this.bars(tally("model"),"Fills in as guests open the site.")}<div class="l" style="margin-top:22px">Every login since Dec 7</div>${this.bars(Object.entries(labs).map(([n,v])=>({n,v})).sort((a,b)=>b.v-a.v))}</section>
+      <section class="card"><h3 class="h3">Software</h3>${this.bars(tally("os"),"Fills in as guests open the site.")}${tally("br").length?`<div class="l" style="margin-top:22px">Browser</div>${this.bars(tally("br"))}`:""}</section>
     </div>`;
   },
-  low:s=>/^(Opened|Looked|Tapped|Copied|Checked|Unchecked|Spent|Left|Came|Lost|Got|Started|Finished|Skipped|Changed|Claimed|Gave|Turned|Logged)\b/.test(s)?s[0].toLowerCase()+s.slice(1):s,
+  cm:"day",
+  /* one measure at a time: site opens by hour or by day, or logins by day */
+  chart(d,F){
+    const now=new Date(d.now),plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`,D=t=>t.toLocaleDateString("en-US",{month:"short",day:"numeric"}),H=t=>t.toLocaleTimeString("en-US",{hour:"numeric"}),c=[];
+    const days=(from,f)=>{const t=new Date(from);t.setHours(0,0,0,0);while(t<=now){const e=new Date(t);e.setDate(e.getDate()+1);c.push({l:D(t),...f(new Date(t),e)});t.setDate(t.getDate()+1)}};
+    if(this.cm==="all"){const L=this.data.guests.flatMap(x=>x.device_list.map(v=>({t:new Date(v.created_at),n:x.name.split(" ")[0]})));
+      if(L.length)days(Math.min(...L.map(o=>+o.t)),(a,b)=>{const m=L.filter(o=>o.t>=a&&o.t<b),w=[...new Set(m.map(o=>o.n))];return{n:m.length,tip:`${D(a)}, ${plural(m.length,"login")}${w.length?`: ${w.slice(0,6).join(", ")}${w.length>6?` and ${w.length-6} more`:""}`:""}`}});
+      return{t:"New logins by day",c,note:"The first login is the RSVP. Devices that logged out since are not counted."}}
+    const src="Opens before 10:16 AM on Dec 31 come from the server's own records, iPhones only and without names. Those records start Dec 24.";
+    if(this.cm==="week"){if(d.opens.length)days(d.opens[0].h,(a,b)=>{const n=d.opens.filter(o=>new Date(o.h)>=a&&new Date(o.h)<b).reduce((t,o)=>t+o.n,0);return{n,tip:`${D(a)}, ${plural(n,"open")}`}});return{t:"Site opens by day",c,note:src}}
+    const h0=new Date(now);h0.setMinutes(0,0,0);for(let i=23;i>=0;i--){const t=new Date(h0-i*36e5),o=d.opens.find(o=>+new Date(o.h)===+t),r=d.hours.find(o=>+new Date(o.h)===+t),n=o?o.n:0;c.push({l:H(t),n,tip:`${H(t)}, ${plural(n,"open")}${r&&r.t?`, ${plural(r.t,"tap")} logged`:""}`})}
+    return{t:"Site opens by hour",c,note:src};
+  },
+  low:s=>/^(Had|Opened|Looked|Tapped|Copied|Checked|Unchecked|Spent|Left|Came|Lost|Got|Started|Finished|Skipped|Changed|Claimed|Gave|Turned|Logged)\b/.test(s)?s[0].toLowerCase()+s.slice(1):s,
   asort:{k:"seen",d:-1},
   async loadActivity(){this.actv=await rpc("nye_admin_activity",{p_session:this.session});if(this.tab==="activity"&&$("#tb")){const f=$("#feed"),y=f?f.scrollTop:0,x=$("#tb .scroll")?.scrollLeft||0;$("#tb").innerHTML=this.t_activity();this.wireActivity();if(y)$("#feed").scrollTop=y;if(x)$("#tb .scroll").scrollLeft=x}},
   b_activity(){
@@ -3018,25 +3039,25 @@ const A={
   },
   wireActivity(){
     const tb=$("#tb"),say=$("#hr");this._hov=false;
-    $$("[data-h]",tb).forEach(b=>{const o=this._H[+b.dataset.h],on=()=>{this._hov=true;say.textContent=`${o.t.toLocaleTimeString("en-US",{hour:"numeric"})}: ${this.ppl(o.g)}, ${o.v} ${o.v===1?"visit":"visits"}, ${o.t2} taps`},off=()=>{this._hov=false;say.textContent=this._rest};b.onmouseenter=b.onfocus=b.onclick=on;b.onmouseleave=b.onblur=off});
+    $$("[data-h]",tb).forEach(b=>{const o=this._H[+b.dataset.h],on=()=>{this._hov=true;say.textContent=o.tip},off=()=>{this._hov=false;say.textContent=this._rest};b.onmouseenter=b.onfocus=b.onclick=on;b.onmouseleave=b.onblur=off});
+    $$("[data-cm]",tb).forEach(b=>b.onclick=()=>{this.cm=b.dataset.cm;tb.innerHTML=this.t_activity();this.wireActivity()});
     $$("[data-as]",tb).forEach(th=>th.onclick=()=>{const k=th.dataset.as,s=this.asort;this.asort=s.k===k?{k,d:-s.d}:{k,d:k==="name"||k==="model"?1:-1};const x=$(".scroll",tb).scrollLeft;tb.innerHTML=this.t_activity();this.wireActivity();$(".scroll",tb).scrollLeft=x});
     $$("[data-id]",tb).forEach(b=>{b.onclick=()=>this.openActivity(b.dataset.id);if(b.tagName==="TR")b.onkeydown=e=>{if(e.key==="Enter")this.openActivity(b.dataset.id)}});
     const c=$("[data-a=actcsv]",tb);if(c)c.onclick=async()=>{c.disabled=true;try{const l=await rpc("nye_admin_activity_log",{p_session:this.session}),E=Object.fromEntries(this.data.guests.map(g=>[g.id,g.email]));
-      this.csv(l.map(e=>({time:new Date(e.at).toLocaleString("en-US"),guest:this.who(e.g),email:E[e.g],what:this.said(e),kind:e.k,detail:e.n,seconds:e.d,percent:e.p,visit:e.v})),["time","guest","email","what","kind","detail","seconds","percent","visit"],"nye-activity.csv")}catch(e){this.fail(e)}c.disabled=false};
+      this.csv([...l,...this.data.guests.flatMap(x=>this.past(x))].sort((a,b)=>new Date(b.at)-new Date(a.at)).map(e=>({time:new Date(e.at).toLocaleString("en-US"),guest:this.who(e.g),email:E[e.g],what:e.s||this.said(e),kind:e.k,detail:e.n,seconds:e.d,percent:e.p,visit:e.v})),["time","guest","email","what","kind","detail","seconds","percent","visit"],"nye-activity.csv")}catch(e){this.fail(e)}c.disabled=false};
   },
   async openActivity(id){
     const x=this.data.guests.find(g=>g.id===id);if(!x)return;let log;
     try{if(!this.actv)this.actv=await rpc("nye_admin_activity",{p_session:this.session});log=await rpc("nye_admin_activity_log",{p_session:this.session,p_guest:id})}catch(e){return this.fail(e)}
     const r=this.folks().find(f=>f.id===id),vs=this.actv.visits.filter(v=>v.g===id),fmt=t=>new Date(t).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
-    const tabs={},taps={};log.forEach(e=>{if(e.k==="time")tabs[e.n]=(tabs[e.n]||0)+(e.d||0);if(e.k==="tap"){const n=this.said(e).replace(/^Tapped /,"");taps[n]=(taps[n]||0)+1}});
+    const day1=r=>new Date(r.rsvp).toLocaleDateString("en-US",{month:"short",day:"numeric"}),tabs={},taps={};log.forEach(e=>{if(e.k==="time")tabs[e.n]=(tabs[e.n]||0)+(e.d||0);if(e.k==="tap"){const n=this.said(e).replace(/^Tapped /,"");taps[n]=(taps[n]||0)+1}});
     const K=[["model","Likely model"],["os","Software"],["br","Browser"],["scr","Screen"],["win","Window"],["look","Appearance"],["bat","Battery"],["net","Connection"],["lang","Language"],["tz","Time zone"],["hs","On Home Screen"],["calm","Reduce Motion"],["snd","Walkthrough sound"],["pack","Packed"]];
-    /* logins and the RSVP were saved before the log existed */
-    const hist=[...log.map(e=>({at:e.at,s:this.said(e),k:e.k})),...x.device_list.map(v=>({at:v.created_at,s:`Logged in on ${v.label||"a device"}`,k:"open"})),{at:x.created_at,s:"RSVPed",k:"open"}].sort((a,b)=>new Date(b.at)-new Date(a.at));
+    const hist=[...log.map(e=>({at:e.at,s:this.said(e),k:e.k})),...this.past(x)].sort((a,b)=>new Date(b.at)-new Date(a.at));
     let day="";const line=e=>{const t=new Date(e.at),dd=t.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"}),h=dd!==day?`<div class="l" style="margin-top:20px">${dd}</div>`:"";day=dd;return`${h}<div class="lgl ${e.k}"><time>${t.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",second:"2-digit"})}</time><span>${esc(e.s)}</span></div>`};
     const list=o=>Object.entries(o).map(([n,v])=>({n,v})).sort((a,b)=>b.v-a.v);
     const w=drawer(`<div class="between"><h3>${esc(x.name)}</h3><button class="btn ghost sm" data-close>Close</button></div>
       <p class="small muted" style="margin:6px 0 0">${r.live?`<i class="lv"></i>On the site now`:`Last seen ${ago(r.seen)}`}</p>
-      <div class="stats" style="margin-top:16px;grid-template-columns:repeat(2,minmax(0,1fr))">${[["Visits",r.visits],["Taps",r.taps],["Time on the page",r.time?this.dur(r.time):"0"],["Walkthrough",this.walk(r)||"None logged"]].map(([l,v])=>`<div class="stat mini"><b>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>
+      <div class="stats" style="margin-top:16px;grid-template-columns:repeat(2,minmax(0,1fr))">${[["RSVPed",day1(r)],["Logins",r.logins],["Visits",r.visits||"None yet"],["Taps",r.visits?r.taps:"None yet"],["Time on the page",r.time?this.dur(r.time):"None yet"],["Walkthrough",this.walk(r)||(r.visits?"Not yet":"None yet")]].map(([l,v])=>`<div class="stat mini"><b>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>
       ${r.devs.map((v,i)=>`<div class="l" style="margin-top:24px">${r.devs.length>1?`Device ${i+1}`:"Device"}</div><dl class="kv">${K.filter(([k])=>v.i[k]).map(([k,l])=>`<dt>${l}</dt><dd>${esc(v.i[k])}</dd>`).join("")}<dt>Last used</dt><dd>${fmt(v.l)}</dd></dl>`).join("")||`<div class="l" style="margin-top:24px">Devices</div>${x.device_list.map(v=>`<div class="gr"><span>${esc(v.label||"Device")}</span><span class="dim small">Active ${ago(v.last_seen)}</span></div>`).join("")||`<div class="empty">Not logged in on any device.</div>`}`}
       ${vs.length?`<div class="l" style="margin-top:24px">Time on each tab</div>${this.bars(list(tabs).map(t=>({...t,t:this.dur(t.v)})))}<div class="l" style="margin-top:24px">What they tap</div>${this.bars(list(taps).slice(0,12))}`:""}
       <div class="l" style="margin-top:24px">Everything, newest first</div>${hist.slice(0,1500).map(line).join("")}
