@@ -995,7 +995,7 @@ html.night .b.go{box-shadow:none}
 
 /* ---------- the walkthrough (show.js) ---------- */
 .sw{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--iv:#F6F0E2;--gd:#E5C98C;--dm:rgba(246,240,226,.72);--dsp:"Instrument Serif","Cormorant Garamond",Georgia,serif;
-  position:fixed;inset:0;z-index:400;background:#04060d;color:var(--iv);overflow:hidden;font:500 16px/1.4 var(--sans);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  position:fixed;inset:0;z-index:400;background:#04060d;color:var(--iv);overflow:hidden;overflow:clip;font:500 16px/1.4 var(--sans);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .sw canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sw.flat canvas{display:none}
 .sw.flat{background:radial-gradient(120% 70% at 50% 8%,#2b2a4a 0%,#141a2e 45%,#04060d 100%)}
@@ -1024,6 +1024,10 @@ html.night .b.go{box-shadow:none}
 .sw-ct{position:absolute;right:12px;top:calc(var(--st) + 27px);display:flex;gap:4px;z-index:3}
 .sw-ct button{height:44px;min-width:44px;padding:0 12px;border:0;border-radius:22px;background:rgba(4,6,13,.36);color:var(--iv);font:600 14px var(--sans);display:grid;place-items:center}
 .sw-ct [data-p]{padding:0}
+.sw-ct [data-snd]{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 14px 0 11px}
+.sw-ct [data-snd].on{padding:0}
+.sw-ct [data-snd] svg{width:21px;height:21px}
+@media(max-width:350px){.sw-ct [data-snd]{padding:0}.sw-ct [data-snd] span{display:none}}
 .sw-ct button:active{opacity:.6}
 .sw-ct button:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
 .sw.held .sw-bar i{background:rgba(246,240,226,.4)}
@@ -1161,6 +1165,10 @@ html.night .snf{opacity:1;color:var(--t2)}
 .snf .lnk{font:600 13px var(--sans);padding:12px 2px;margin:-12px 0}
 html.night .toast{background:#F3EEE3;color:#15120B}
 html.night .bd.acc{color:#15120B}
+
+/* shown while the page runs from the copy saved on the phone */
+#offl{display:flex;align-items:center;gap:9px;margin:-8px 4px 18px;font:600 14px/1.3 var(--sans);color:var(--t2)}
+#offl svg{width:18px;height:18px;flex:none}
 </style>
 </head>
 <body>
@@ -1426,7 +1434,9 @@ window.addEventListener("scroll",()=>{if(pxF||RM())return;pxF=requestAnimationFr
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
 function shake(el){if(!el)return;el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")}
 async function rpc(fn,args){
-  const res=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(args||{})});
+  const lost=()=>{const e=new Error("No signal. Try again when you're back online.");e.off=true;return e};let res;
+  try{res=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(args||{})})}catch(_){throw lost()}
+  if(res.status>=502)throw lost();
   const txt=await res.text();let d=null;try{d=txt?JSON.parse(txt):null}catch(e){d=txt}
   if(!res.ok)throw new Error((d&&d.message)||"Something went wrong. Try again.");
   return d;
@@ -1734,12 +1744,26 @@ const G={
     intro();
     let h=location.hash.slice(1);h=OLD[h]||h;if(TABS.some(t=>t[0]===h)){this._deep=h;history.replaceState(null,"",location.pathname+location.search)}
     this.session=store("nye_session");this.email=store("nye_email")||"";
-    try{const r=await rpc("nye_event",{p_session:this.session});this.ev=r.event||{};this.me=r.me;this._at=Date.now();
-      if(this.session&&!this.me){store("nye_session",null);this.session=null}
-      this.render()}
-    catch(e){$("#app").innerHTML=`<main class="land"><div class="land-hero"><h1 class="q">Can't load right now</h1><p class="qs">${esc(e.message)}</p><div><button class="b pri" onclick="location.reload()">Try again</button></div></div></main>`}
+    /* with no signal (or a stalled one) open the copy saved on this phone */
+    const c=this.saved(),ask=rpc("nye_event",{p_session:this.session});
+    try{const r=await(c?Promise.race([ask,new Promise((_,x)=>setTimeout(()=>x({off:true}),4000))]):ask);this.ev=r.event||{};this.me=r.me;this._at=Date.now();this.offline(false);
+      if(this.session&&!this.me){store("nye_session",null);store("nye_saved",null);this.session=null}
+      this.render();this.save();this.prefetch()}
+    catch(e){
+      if(c&&e.off){this.ev=c.ev;this.me=c.me;this._snacks=c.sn||null;this._occ=c.oc||null;this._at=c.at;this.offline(true);this.render();ask.then(()=>this.refresh(),()=>{});return}
+      $("#app").innerHTML=`<main class="land"><div class="land-hero"><h1 class="q">Can't load right now</h1><p class="qs">${esc(e.message)}</p><div><button class="b pri" onclick="location.reload()">Try again</button></div></div></main>`}
   },
   render(){document.title=this.ev.title||"New Year's Eve";if(!this.me)return this.landing();if(this._deep){this.tab=this._deep;this._deep=null}this.shell();this.autoShow()},
+  /* ---------- no signal ---------- */
+  saved(){if(!this.session)return null;try{const c=JSON.parse(store("nye_saved")||"null");return c&&c.s===this.session&&c.ev&&c.me?c:null}catch(_){return null}},
+  save(){if(this.me&&this.session&&!this._off)store("nye_saved",JSON.stringify({s:this.session,at:this._at,ev:this.ev,me:this.me,sn:this._snacks,oc:this._occ}))},
+  prefetch(){if(!this.me)return;const p={p_session:this.session};
+    rpc("nye_snacks",p).then(l=>{if(Array.isArray(l)&&!this._snacks){this._snacks=l;this.save()}}).catch(()=>{});
+    if(this.ev.floorplan)rpc("nye_spots",p).then(r=>{if(r&&r.spots&&!this._occ){this._occ=r.spots;this.save()}}).catch(()=>{})},
+  offline(on){if(!!this._off===on)return;this._off=on;clearInterval(this._ot);if(on)this._ot=setInterval(()=>this.refresh(),2e4);this.paintOff()},
+  paintOff(){const o=$("#offl"),t=$("#view .lt");if(!this._off||!t){if(o)o.remove();return}
+    const h=`${IC.nosig}<span>Offline. Saved ${esc(new Date(this._at).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}))}</span>`;
+    if(o){o.innerHTML=h;return}const n=document.createElement("div");n.id="offl";n.setAttribute("role","status");n.innerHTML=h;t.after(n)},
   open(){return this.ev.rsvp_open!==false},
   phone(){return String(this.ev.host_phone||"").replace(/[^\d+]/g,"")},
   /* the walkthrough plays once per device on the day; ?show=1 forces it, ?show=0 stops it */
@@ -1749,12 +1773,13 @@ const G={
   },
   /* pick up changes (like the wristband location) when a guest comes back to the page */
   async refresh(){
-    if(!this.me||!this.session||this._rf||document.hidden||Date.now()-(this._at||0)<6e4)return;
+    if(!this.me||!this.session||this._rf||document.hidden||(!this._off&&Date.now()-(this._at||0)<6e4))return;
     this._rf=true;
-    try{const r=await rpc("nye_event",{p_session:this.session});this._at=Date.now();
-      if(r&&r.me&&r.event&&!this._claiming){const ch=JSON.stringify(r.event)!==JSON.stringify(this.ev);this.ev=r.event;this.me=r.me;
+    try{const r=await rpc("nye_event",{p_session:this.session}),was=this._off;this._at=Date.now();this.offline(false);
+      if(was&&r&&!r.me){this._rf=false;this.start();return}
+      if(r&&r.me&&r.event&&!this._claiming){const ch=was||JSON.stringify(r.event)!==JSON.stringify(this.ev);this.ev=r.event;this.me=r.me;this.save();
         if(ch&&!SHOW.live&&!$("#sheets").children.length){const y=scrollY;this.view(0);scrollTo(0,y)}}}
-    catch(_){}finally{this._rf=false}
+    catch(e){if(e.off)this.offline(true)}finally{this._rf=false}
   },
 
   /* ---------- signed out ---------- */
@@ -1829,9 +1854,9 @@ const G={
   async act(a,btn){
     if(a==="other"){this.step="email";this.swapAuth();return}
     if(a==="resend"){if(Date.now()<this.cooldown){toast("Wait a few seconds, then try again");return}this.cooldown=Date.now()+45000;await this.checkEmail(this.email,true);return}
-    if(a==="signout"){FP.destroy();clearInterval(this._poll);this._occ=null;this._snacks=null;try{await rpc("nye_sign_out",{p_session:this.session})}catch(e){}store("nye_session",null);this.session=null;this.me=null;this.step="email";this.tab="today";scrollTo(0,0);await this.start();return}
+    if(a==="signout"){FP.destroy();clearInterval(this._poll);this._occ=null;this._snacks=null;try{await rpc("nye_sign_out",{p_session:this.session})}catch(e){}store("nye_session",null);store("nye_saved",null);this.offline(false);this.session=null;this.me=null;this.step="email";this.tab="today";scrollTo(0,0);await this.start();return}
     if(a==="copy"){copyBtn(btn,btn.dataset.v);return}
-    if(a==="show"){SHOW.play(this.ev);return}
+    if(a==="show"){SHOW.arm();SHOW.play(this.ev);return}
     if(a==="edit"){this.rsvp("edit");return}
     if(a==="snack"){this.pickSnack();return}
     if(a==="edit-stay"){this.rsvp("edit","overnight");return}
@@ -1862,7 +1887,7 @@ const G={
     v.style.setProperty("--dx",`${(dir||0)*28}px`);v.classList.remove("enter");void v.offsetWidth;v.classList.add("enter");
     $("#navT").textContent=TITLES[this.tab];
     $$(".tabbar [data-tab]").forEach(b=>{const on=b.dataset.tab===this.tab;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
-    placePill(!dir);
+    placePill(!dir);this.paintOff();
     this.bindView(v);startCountdowns(this.ev.date);onScroll();
     clearInterval(this._poll);if(this.tab==="stay")this.stayLive();if(this.tab==="info")this.loadSnacks();if($("#tonight"))this._poll=setInterval(()=>this.paintTonight(),15000)
     reveal([...v.children]);
@@ -1886,7 +1911,7 @@ const G={
   paintSnacks(){const c=$("#snacks");if(c){c.innerHTML=this.snackCard();this.bindView(c)}const t=$("#todo");if(t){t.innerHTML=this.todoCard();this.bindView(t)}},
   async loadSnacks(){
     try{const l=await rpc("nye_snacks",{p_session:this.session});if(!Array.isArray(l))return;
-      const same=JSON.stringify(l)===JSON.stringify(this._snacks||[]);this._snacks=l;if(!same)this.paintSnacks()}catch(e){}
+      const same=JSON.stringify(l)===JSON.stringify(this._snacks||[]);this._snacks=l;this.save();if(!same)this.paintSnacks()}catch(e){if(e.off)this.offline(true)}
   },
   pickSnack(){
     const s=sheet(`<div class="shh"><h3>What will you bring?</h3><button class="x" data-shx aria-label="Close">${IC.x}</button></div>
@@ -1895,7 +1920,7 @@ const G={
     f.onsubmit=async ev=>{ev.preventDefault();const v=$("#r_snack",f).value.trim(),er=$(".err",f),b=$(".b.pri",f);
       if(!v){er.textContent="Type what you will bring.";shake(f);return}
       busy(b,true);
-      try{this.me=await rpc("nye_update_me",{p_session:this.session,p_data:{snack:v}});s.close();this.paintSnacks();toast("Saved");this.loadSnacks()}
+      try{this.me=await rpc("nye_update_me",{p_session:this.session,p_data:{snack:v}});s.close();this.save();this.paintSnacks();toast("Saved");this.loadSnacks()}
       catch(e){busy(b,false,"Save");er.textContent=e.message}};
   },
 
@@ -2016,7 +2041,7 @@ const G={
     const panel=(s,p)=>{
       if(!s)return `<p class="fp-hint">${k==="out"?"Tap a plus to see a spot.":k==="set"?`${esc(e.host_name||"Caden")} picked your spot.`:mine()?"Tap another spot to switch.":"Tap a plus to see a spot."}</p>`;
       const left=s.cap-p.length,isMine=mine()===s.id,wrong=k==="floor"&&s.floor!==this.me.sleep_spot;
-      const btn=k==="out"?(this.open()?`<button class="b sec full" data-c="rsvp">Update RSVP</button>`:""):k==="set"?"":wrong?`<button class="b sec full" disabled>You're on the other floor</button>`
+      const btn=k==="out"?(this.open()?`<button class="b sec full" data-c="rsvp">Update RSVP</button>`:""):k==="set"?"":this._off?`<button class="b sec full" disabled>Needs signal</button>`:wrong?`<button class="b sec full" disabled>You're on the other floor</button>`
         :isMine?`<button class="b sec full" data-c="release">Release my spot</button>`:left<=0?`<button class="b sec full" disabled>Full</button>`
         :`<button class="b pri full" data-c="claim">${mine()?"Switch to this spot":"Claim this spot"}</button>`;
       return `<div class="fp-ph"><div><b>${esc(s.name)}</b><small>${kinds[s.kind]||""} · ${esc(s.floorName)}</small></div><span class="bd ${isMine?"acc":left>0?"ok":""}">${isMine?"Yours":left>0?`${left} of ${s.cap} open`:"Full"}</span></div>
@@ -2036,12 +2061,12 @@ const G={
       open:s=>k!=="out"&&k!=="set"&&!(k==="floor"&&s.floor!==this.me.sleep_spot)});
     this._fp=api;
     const sync=async()=>{if(document.hidden||this.tab!=="stay"||!this.me||this._claiming)return;
-      try{const r=await rpc("nye_spots",{p_session:this.session});if(this.tab!=="stay"||this._fp!==api||this._claiming)return;this.apply(r,api)}catch(_){}};
+      try{const r=await rpc("nye_spots",{p_session:this.session});if(this.tab!=="stay"||this._fp!==api||this._claiming)return;this.apply(r,api)}catch(e){if(e.off&&!this._off){this.offline(true);api.refresh()}}};
     sync();this._poll=setInterval(sync,8000);
   },
   apply(r,api){
     const before=this.lockKind()+"|"+(this.me.sleep_spot||"")+"|"+(this.me.spot_id||"")+"|"+(this.me.spot_note||"");
-    this.me=r.me;this._occ=r.spots||{};
+    this.me=r.me;this._occ=r.spots||{};this.save();
     const after=this.lockKind()+"|"+(this.me.sleep_spot||"")+"|"+(this.me.spot_id||"")+"|"+(this.me.spot_note||"");
     const card=$("#spotCard");
     if(before!==after&&card){card.innerHTML=this.spotCard();if(!RM()){card.classList.remove("flash");void card.offsetWidth;card.classList.add("flash")}}
@@ -2085,7 +2110,7 @@ const G={
       ${phone?`<a class="li tap" href="sms:${esc(phone)}">${IC.msg}<span class="k">Text ${esc(e.host_name||"Caden")}</span>${IC.chev}</a>`:""}</div>
       <div class="lis"><button class="li tap danger" data-x="out">${IC.out}<span class="k">Log out</span></button></div></div>`);
     const xe=$("[data-x=edit]",s.sh);if(xe)xe.onclick=()=>{s.close();setTimeout(()=>this.rsvp("edit"),220)};
-    $("[data-x=show]",s.sh).onclick=()=>{s.close();setTimeout(()=>SHOW.play(this.ev),360)};
+    $("[data-x=show]",s.sh).onclick=()=>{SHOW.arm();s.close();setTimeout(()=>SHOW.play(this.ev),360)};
     $("[data-x=out]",s.sh).onclick=()=>{s.close();this.act("signout")};
   },
   guests(){
@@ -2188,6 +2213,9 @@ const G={
   }
 };
 document.addEventListener("visibilitychange",()=>{if(mode==="guest")G.refresh()});
+addEventListener("online",()=>{if(mode==="guest")G.refresh()});
+addEventListener("offline",()=>{if(mode==="guest"&&G.me)G.offline(true)});
+if("serviceWorker" in navigator&&(GUEST_HOST||/[?&]sw=1/.test(location.search)))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 setInterval(()=>{if(mode==="guest")G.refresh()},3e5);
 /* ---------- The house in the walkthrough, modelled from photos. Metres; the front door faces +z, the driveway is on -x.
    Vertex: position 3, normal 3, uv 2, colour 3, material, seed, strength. Materials are drawn by the shader in show.js. ---------- */
@@ -2602,7 +2630,30 @@ const SHOW=(()=>{
     idc:`<svg ${P}><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.8 15.8c.5-1.5 1.5-2.1 2.7-2.1s2.200.6 2.700 2.100M14.500 10h3.500M14.500 13.500h3.500"/></svg>`,
     bolt:`<svg ${P}><path d="M13 3 5.500 13.500H11L10 21l8-11h-5.500z"/></svg>`,sun:`<svg ${P}><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></svg>`,
     band:`<svg ${P}><ellipse cx="12" cy="12" rx="8.500" ry="5"/><ellipse cx="12" cy="12" rx="5.500" ry="2.600"/><path d="M9.500 16.700v-2.400M14.500 16.700v-2.400"/></svg>`,gift:`<svg ${P}><rect x="3" y="6" width="18" height="12.500" rx="2.500"/><path d="M3 11h18M7.500 6v12.500"/></svg>`,
-    play:`<svg ${P}><path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/></svg>`,pause:`<svg ${P}><path d="M8.500 6v12M15.500 6v12" stroke-width="2.600"/></svg>`,wx:`<svg ${P}><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11.500 3.300 3.300 0 0 0 7 18z"/></svg>`});
+    play:`<svg ${P}><path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/></svg>`,pause:`<svg ${P}><path d="M8.500 6v12M15.500 6v12" stroke-width="2.6"/></svg>`,
+    snd:`<svg ${P}><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg>`,mute:`<svg ${P}><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="m16 9.700 4.600 4.600M20.600 9.700 16 14.300"/></svg>`,nosig:`<svg ${P}><path d="M4 4l16 16M8.500 15.500a5 5 0 0 1 7 0M5.300 12.300a9.500 9.500 0 0 1 4.500-2.600M18.700 12.300a9.500 9.500 0 0 0-5-2.700M2.500 9a14 14 0 0 1 4-2.600M21.500 9A14 14 0 0 0 11 5.100M12 19h.01"/></svg>`,wx:`<svg ${P}><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11.500 3.300 3.300 0 0 0 7 18z"/></svg>`});
+
+  /* the soundtrack (score.mjs). It follows the timeline: whatever pauses, skips or stops the picture does the same to the sound */
+  const SND=(()=>{
+    const AC=window.AudioContext||window.webkitAudioContext;let ctx=null,raw=null,buf=null,src=null,at=0,t0=0,on=false,cb=()=>{},tr=0;
+    const load=()=>{if(AC&&!raw)raw=fetch("sound.m4a").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{raw=null;return null})};
+    const stop=(f=.05)=>{if(!src)return;const s=src,n=ctx.currentTime;src=null;s.g.gain.cancelScheduledValues(n);s.g.gain.setValueAtTime(s.g.gain.value,n);s.g.gain.setTargetAtTime(0,n,f);s.stop(n+f*7)};
+    const begin=t=>{const n=ctx.currentTime,g=ctx.createGain();src=ctx.createBufferSource();src.buffer=buf;src.g=g;src.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(1,n+(t>.3?.28:.02));src.start(n,Math.min(t,buf.duration-.05));at=t;t0=n};
+    async function set(v,keep){
+      on=v&&!!AC;if(!keep)store("nye_snd",on?"1":"0");cb(on);
+      if(!on){stop();return}
+      try{if(navigator.audioSession)navigator.audioSession.type="playback";ctx=ctx||new AC();ctx.resume();load();
+        if(!buf){const a=await raw;if(!a)throw 0;buf=await new Promise((y,n)=>{const p=ctx.decodeAudioData(a,y,n);if(p&&p.catch)p.catch(n)})}}
+      catch(_){raw=null;on=false;cb(false)}
+    }
+    return{ok:!!AC,load,set,stop,get on(){return on},bind(f){cb=f;f(on)},
+      tick(t,run){if(!ctx)return;if(!on||!buf||!run){stop();return}
+        if(ctx.state!=="running"){if(++tr%60===0)ctx.resume();return}
+        if(!src)begin(t);else if(Math.abs(t-at-(ctx.currentTime-t0))>.16){stop();begin(t)}},
+      end(){stop(.45);cb=()=>{};on=false;const c=ctx;if(c)setTimeout(()=>{if(!live){c.suspend();if(navigator.audioSession)navigator.audioSession.type="auto"}},3400)}};
+  })();
+  /* called straight from a tap on Watch, so the sound may start with the picture */
+  const arm=()=>{if(SND.ok&&!live&&window.gsap&&store("nye_snd")!=="0")SND.set(true,true)};
 
   let live=null;
   function play(ev,{done}={}){
@@ -2613,7 +2664,7 @@ const SHOW=(()=>{
     root.innerHTML=`<canvas></canvas><div class="sw-sc"></div><div class="sw-fl"></div><div class="sw-lb" aria-hidden="true"></div>
       <div class="sw-st">${scenes.map((s,i)=>`<section class="sw-s s${i}">${s}</section>`).join("")}</div>${clock}<div class="sw-dt" aria-hidden="true"></div>
       <div class="sw-bar" aria-hidden="true">${D.map(()=>"<i><u></u></i>").join("")}</div>
-      <div class="sw-ct"><button data-p aria-label="Pause">${IC.pause}</button><button data-skip>Skip</button></div>`;
+      <div class="sw-ct">${SND.ok?`<button data-snd></button>`:""}<button data-p aria-label="Pause">${IC.pause}</button><button data-skip>Skip</button></div>`;
     document.body.appendChild(root);ROOT.classList.add("lock");
     const cv=$("canvas",root),W=world(ev.floorplan);let en=null;try{en=engine(cv,W)}catch(_){}
     if(!en){root.classList.add("flat");/* no 3D on this phone: draw the rooms flat instead */
@@ -2660,6 +2711,7 @@ const SHOW=(()=>{
     function frame(now){
       if(!live)return;live.raf=requestAnimationFrame(frame);const d=Math.min(100,now-lt);lt=now;real+=d/1000;let T=tl.time();
       if(rm){let i=0;while(i<12&&T>=S[i+1])i++;T=i===11?T:S[i]+D[i]*.7}
+      SND.tick(tl.time(),!tl.paused()&&goal===null&&!live.held);
       if(en){en.draw(T,rm?0:real);
         if(d>34&&!tl.paused()){if(++slow===24&&dpr>1.01){dpr=Math.max(1,dpr*.72);slow=0;size()}}else if(slow>0)slow-=.5;
         const fi=T<S[11]?-1:T<fT[1]-.3?0:1;
@@ -2677,12 +2729,14 @@ const SHOW=(()=>{
     root.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;pd=performance.now();sx=e.clientX;moved=false;clearTimeout(pt);pt=setTimeout(()=>{moved=true;if(goal!==null){g.killTweensOf(tl);goal=null;root.classList.remove("ff")}tl.pause();root.classList.add("held")},260)});
     const up=e=>{clearTimeout(pt);if(!pd)return;pd=0;if(moved){if(!live.held){root.classList.remove("held");tl.play()}return}if(e.type==="pointercancel")return;const dx=e.clientX-sx;if(live.held)hold(false);if(dx>50||(Math.abs(dx)<=50&&e.clientX<vw*.3))prev();else next()};
     root.addEventListener("pointerup",up);root.addEventListener("pointercancel",up);root.addEventListener("contextmenu",e=>e.preventDefault());
-    pb.onclick=()=>hold(!live.held);$("[data-skip]",root).onclick=()=>close();
+    pb.onclick=()=>hold(!live.held);
+    const sb=$("[data-snd]",root);SND.load();if(sb){SND.bind(on=>{sb.innerHTML=on?IC.snd:IC.mute+"<span>Sound</span>";sb.setAttribute("aria-label",on?"Mute":"Turn sound on");sb.classList.toggle("on",on)});sb.onclick=()=>SND.set(!SND.on)}
+    $("[data-skip]",root).onclick=()=>close();
     const key=e=>{if(e.key==="Escape")close();else if(e.key==="ArrowRight")next();else if(e.key==="ArrowLeft")prev();else if(e.key===" "){e.preventDefault();hold(!live.held)}};
-    const vis=()=>{if(document.hidden)tl.pause();else if(!live.held){lt=performance.now();tl.play()}};
+    const vis=()=>{if(document.hidden){tl.pause();SND.stop()}else if(!live.held){lt=performance.now();tl.play()}};
     document.addEventListener("keydown",key);document.addEventListener("visibilitychange",vis);window.addEventListener("resize",size);
     function close(){
-      if(!live)return;const L0=live;live=null;cancelAnimationFrame(L0.raf);g.killTweensOf(tl);tl.pause();store("nye_show","1");
+      if(!live)return;const L0=live;live=null;cancelAnimationFrame(L0.raf);g.killTweensOf(tl);tl.pause();SND.end();store("nye_show","1");
       document.removeEventListener("keydown",key);document.removeEventListener("visibilitychange",vis);window.removeEventListener("resize",size);
       ROOT.classList.remove("lock");if(done)done();
       g.to(root,{autoAlpha:0,duration:rm?.01:.55,ease:"power2.inOut",onComplete:()=>{tl.kill();if(en)en.kill();root.remove()}});
@@ -2692,7 +2746,7 @@ const SHOW=(()=>{
     const at=/[?&]at=([\d.]+)/.exec(location.search),go=()=>{if(!live)return;lt=performance.now();live.raf=requestAnimationFrame(frame);if(at){live.held=true;tl.time(+at[1])}else tl.play()};
     (document.fonts&&document.fonts.load?Promise.race([document.fonts.load("400 40px 'Instrument Serif'"),new Promise(r=>setTimeout(r,900))]):Promise.resolve()).then(go,go);
   }
-  return{play,dot,get live(){return live},seen:()=>store("nye_show")==="1",secs:Math.round(END)};
+  return{play,arm,dot,get live(){return live},seen:()=>store("nye_show")==="1",secs:Math.round(END)};
 })();
 
 /* =====================================================================
